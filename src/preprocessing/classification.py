@@ -1,6 +1,18 @@
 class ClassificationPreprocessor:
 
-    def __init__(self):
+    def __init__(self, sentinel_strategy="keep"):
+        if sentinel_strategy not in ["keep", "indicator"]:
+            raise ValueError("Invalid sentinel strategy")
+        
+        self.sentinel_strategy = sentinel_strategy
+
+        self.sentinel_features = [
+            "durasi_registrasi_domain",
+            "usia_domain"
+        ]
+
+        self.sentinel_medians = {}
+
         self.median_features = [
             "jumlah_css_eksternal",
             "jumlah_redirect",
@@ -19,6 +31,17 @@ class ClassificationPreprocessor:
         self.is_fitted = False
 
     def fit(self, X):
+        self.sentinel_medians = {}
+
+        if self.sentinel_strategy == "indicator":
+            for feature in self.sentinel_features:
+                valid_values = X.loc[
+                    X[feature] != -1, feature
+                ].dropna()
+
+                self.sentinel_medians[feature] = (
+                    valid_values.median()
+                )
         self.is_fitted = False
         self.imputation_values = {}
 
@@ -48,6 +71,17 @@ class ClassificationPreprocessor:
             self.imputation_values
         )
 
+        if self.sentinel_strategy == "indicator":
+            for feature in self.sentinel_features:
+                sentinel_mask = X_processed[feature] == -1
+
+                X_processed[f"{feature}_sentinel"] = (
+                    sentinel_mask.astype(int)
+                )
+
+                X_processed.loc[
+                    sentinel_mask, feature
+                ] = self.sentinel_medians[feature]
         return X_processed
     
     def fit_transform(self, X):
