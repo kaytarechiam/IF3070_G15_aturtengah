@@ -2,14 +2,17 @@ from sklearn.preprocessing import (
     StandardScaler,
     RobustScaler
 )
+import numpy as np
 
 class ClassificationPreprocessor:
 
     def __init__(
         self,
         sentinel_strategy="keep",
-        scaling="none"
-    ):  
+        scaling="none",
+        feature_selection=False,
+        correlation_threshold=0.9
+    ):
         if sentinel_strategy not in ["keep", "indicator"]:
             raise ValueError("Invalid sentinel strategy")
         
@@ -48,7 +51,18 @@ class ClassificationPreprocessor:
         self.binary_features = []
         self.scaling_features = []
 
-    def fit(self, X):
+        if not 0 < correlation_threshold <= 1:
+            raise ValueError(
+                "Correlation threshold must be between 0 and 1"
+            )
+
+        self.feature_selection = feature_selection
+        self.correlation_threshold = correlation_threshold
+
+        self.dropped_features = []
+        self.selected_features = []
+
+    def fit(self, X, y=None):
         self.sentinel_medians = {}
 
         if self.sentinel_strategy == "indicator":
@@ -74,6 +88,25 @@ class ClassificationPreprocessor:
             )
         X_cleaned = self._clean(X)
 
+        self.dropped_features = []
+
+        if self.feature_selection:
+            if y is None:
+                raise ValueError(
+                    "Target is required for feature selection"
+                )
+
+            self.dropped_features = self._select_features(
+                X_cleaned, y
+            )
+
+        self.selected_features = [
+            col for col in X_cleaned.columns
+            if col not in self.dropped_features
+        ]
+
+        X_cleaned = X_cleaned[self.selected_features]
+
         self.binary_features = [
             col for col in X_cleaned.columns
             if set(
@@ -98,7 +131,7 @@ class ClassificationPreprocessor:
             self.scaler.fit(
                 X_cleaned[self.scaling_features]
             )
-            
+
         self.is_fitted = True
 
         return self
@@ -123,6 +156,40 @@ class ClassificationPreprocessor:
                 ] = self.sentinel_medians[feature]
 
         return X_processed
+    
+    def _select_features(self, X, y):
+        feature_corr = X.corr().abs()
+
+        target_corr = X.corrwith(y).abs().fillna(0)
+
+        upper_triangle = feature_corr.where(
+            np.triu(
+                np.ones(feature_corr.shape),
+                k=1
+            ).astype(bool)
+        )
+
+        dropped = set()
+
+        for col in upper_triangle.columns:
+            correlated_features = upper_triangle.index[
+                upper_triangle[col]
+                >= self.correlation_threshold
+            ]
+
+            for other in correlated_features:
+                if col in dropped or other in dropped:
+                    continue
+
+                if target_corr[col] >= target_corr[other]:
+                    dropped.add(other)
+                else:
+                    dropped.add(col)
+
+        return [
+            col for col in X.columns
+            if col in dropped
+        ]
 
     def transform(self, X):
         if not self.is_fitted:
@@ -131,6 +198,10 @@ class ClassificationPreprocessor:
             )
 
         X_processed = self._clean(X)
+
+        X_processed = X_processed[
+            self.selected_features
+        ].copy()
 
         if self.scaler is not None:
             X_processed = X_processed.astype({
@@ -146,6 +217,6 @@ class ClassificationPreprocessor:
 
         return X_processed
     
-    def fit_transform(self, X):
-        self.fit(X)
+    def fit_transform(self, X, y=None):
+        self.fit(X, y)
         return self.transform(X)
