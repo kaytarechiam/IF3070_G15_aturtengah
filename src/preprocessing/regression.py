@@ -1,10 +1,30 @@
 import numpy as np
 import pandas as pd
-from sklearn.preprocessing import OneHotEncoder
+from sklearn.preprocessing import (OneHotEncoder, StandardScaler)
 
 class RegressionPreprocessor:
 
-    def __init__(self, encode=False):
+    def __init__(
+        self,
+        encode=False,
+        log_transform=False,
+        scaling="none"
+    ):
+        if scaling not in ["none", "standard"]:
+            raise ValueError(
+                "Invalid scaling strategy."
+            )
+
+        self.scaling = scaling
+        self.scaler = None
+        self.scaling_features = []
+        self.log_transform = log_transform
+
+        self.financial_features = [
+            "nilai_pasar",
+            "gaji",
+            "klausul_pelepasan"
+        ]
         self.encode = encode
 
         self.encoder = None
@@ -73,6 +93,7 @@ class RegressionPreprocessor:
             )
 
         X_cleaned = self._clean(X)
+        X_cleaned = self._log_transform(X_cleaned)
 
         self.numeric_features = [
             col for col in X_cleaned.columns
@@ -97,6 +118,21 @@ class RegressionPreprocessor:
                 self.encoder.get_feature_names_out(
                     self.categorical_features
                 ).tolist()
+            )
+
+        X_encoded = self._encode(X_cleaned)
+
+        self.scaling_features = (
+            self.numeric_features.copy()
+        )
+
+        self.scaler = None
+
+        if self.scaling == "standard":
+            self.scaler = StandardScaler()
+
+            self.scaler.fit(
+                X_encoded[self.scaling_features]
             )
 
         self.is_fitted = True
@@ -133,6 +169,25 @@ class RegressionPreprocessor:
 
         return X_processed
     
+    def _log_transform(self, X):
+        X_processed = X.copy()
+
+        if self.log_transform:
+            if (
+                X_processed[self.financial_features] < 0
+            ).any().any():
+                raise ValueError(
+                    "Financial features must be non-negative."
+                )
+
+            X_processed[self.financial_features] = (
+                np.log1p(
+                    X_processed[self.financial_features]
+                )
+            )
+
+        return X_processed
+    
     def _encode(self, X):
         if self.encoder is None:
             return X.copy()
@@ -155,6 +210,23 @@ class RegressionPreprocessor:
             [numeric_df, encoded_df],
             axis=1
         )
+    
+    def _scale(self, X):
+        X_processed = X.copy()
+
+        if self.scaler is not None:
+            X_processed = X_processed.astype({
+                col: "float64"
+                for col in self.scaling_features
+            })
+
+            X_processed[self.scaling_features] = (
+                self.scaler.transform(
+                    X_processed[self.scaling_features]
+                )
+            )
+
+        return X_processed
 
     def transform(self, X):
         if not self.is_fitted:
@@ -164,7 +236,11 @@ class RegressionPreprocessor:
 
         X_processed = self._clean(X)
 
+        X_processed = self._log_transform(X_processed)
+
         X_processed = self._encode(X_processed)
+
+        X_processed = self._scale(X_processed)
 
         return X_processed
 
