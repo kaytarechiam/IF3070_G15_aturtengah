@@ -15,6 +15,7 @@ class RegressionPreprocessor:
         use_pca=False,
         pca_variance=0.95
     ):
+        self.input_features = []
         if not 0 < pca_variance < 1:
             raise ValueError(
                 "Invalid PCA variance threshold."
@@ -100,6 +101,33 @@ class RegressionPreprocessor:
 
     def fit(self, X, y=None):
         self.is_fitted = False
+
+        self._validate_input(X)
+
+        self.input_features = X.columns.tolist()
+
+        if y is not None:
+            if not isinstance(y, pd.Series):
+                raise TypeError(
+                    "Target must be a pandas Series."
+                )
+
+            if not X.index.equals(y.index):
+                raise ValueError(
+                    "Feature and target indices must match."
+                )
+
+            if not pd.api.types.is_numeric_dtype(y):
+                raise ValueError(
+                    "Target must be numerical."
+                )
+
+            if not np.isfinite(
+                y.to_numpy(dtype=float)
+            ).all():
+                raise ValueError(
+                    "Target contains invalid values."
+                )
 
         self.imputation_values = {}
         self.group_medians = {}
@@ -361,12 +389,107 @@ class RegressionPreprocessor:
             columns=self.pca_features,
             index=X.index
         )
+    
+    def _validate_input(self, X):
+        if not isinstance(X, pd.DataFrame):
+            raise TypeError(
+                "Input must be a pandas DataFrame."
+            )
+
+        if X.empty:
+            raise ValueError(
+                "Input must not be empty."
+            )
+
+        if X.columns.duplicated().any():
+            raise ValueError(
+                "Duplicate feature names detected."
+            )
+
+        if "id" in X.columns or "target" in X.columns:
+            raise ValueError(
+                "Input must not contain id or target."
+            )
+
+        required_features = (
+            self.mean_features
+            + self.median_features
+            + self.group_features
+            + self.categorical_features
+            + self.financial_features
+        )
+
+        missing_required = [
+            col for col in dict.fromkeys(required_features)
+            if col not in X.columns
+        ]
+
+        if missing_required:
+            raise ValueError(
+                f"Missing required features: "
+                f"{missing_required}"
+            )
+
+        numeric_columns = [
+            col for col in X.columns
+            if col not in self.categorical_features
+        ]
+
+        non_numeric = X[numeric_columns].select_dtypes(
+            exclude="number"
+        ).columns.tolist()
+
+        if non_numeric:
+            raise ValueError(
+                f"Non-numeric features: {non_numeric}"
+            )
+
+        if np.isinf(
+            X[numeric_columns].to_numpy(dtype=float)
+        ).any():
+            raise ValueError(
+                "Input contains infinite values."
+            )
+
+        for feature in self.categorical_features:
+            valid_values = X[feature].dropna()
+
+            if not valid_values.map(
+                lambda value: isinstance(value, str)
+            ).all():
+                raise ValueError(
+                    f"Invalid categorical values "
+                    f"in {feature}."
+                )
+            
+    def _align_features(self, X):
+        missing_features = [
+            col for col in self.input_features
+            if col not in X.columns
+        ]
+
+        extra_features = [
+            col for col in X.columns
+            if col not in self.input_features
+        ]
+
+        if missing_features or extra_features:
+            raise ValueError(
+                f"Missing features: {missing_features}. "
+                f"Extra features: {extra_features}."
+            )
+
+        return X[self.input_features].copy()
 
     def transform(self, X):
         if not self.is_fitted:
             raise RuntimeError(
                 "Preprocessor must be fitted first."
             )
+
+        self._validate_input(X)
+
+        X = self._align_features(X)
 
         X_processed = self._clean(X)
 
