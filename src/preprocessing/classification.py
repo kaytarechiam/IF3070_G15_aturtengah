@@ -12,7 +12,8 @@ class ClassificationPreprocessor:
         feature_selection=False,
         correlation_threshold=0.9,
         use_pca=False,
-        pca_variance=0.95
+        pca_variance=0.95,
+        impute=True
     ):
         if sentinel_strategy not in ["keep", "indicator"]:
             raise ValueError("Invalid sentinel strategy")
@@ -79,6 +80,19 @@ class ClassificationPreprocessor:
         self.pca = None
         self.pca_features = []
 
+        self.impute = impute
+
+        if not impute and (
+            scaling != "none"
+            or use_pca
+            or feature_selection
+        ):
+            raise ValueError(
+                "Disabling imputation requires "
+                "scaling, PCA, and feature selection "
+                "to be disabled."
+            )
+
     def fit(self, X, y=None):
         self.sentinel_medians = {}
 
@@ -94,15 +108,17 @@ class ClassificationPreprocessor:
         self.is_fitted = False
         self.imputation_values = {}
 
-        for feature in self.median_features:
-            self.imputation_values[feature] = (
-                X[feature].median()
-            )
+        if self.impute:
+            for feature in self.median_features:
+                self.imputation_values[feature] = (
+                    X[feature].median()
+                )
 
-        for feature in self.mode_features:
-            self.imputation_values[feature] = (
-                X[feature].mode().iloc[0]
-            )
+            for feature in self.mode_features:
+                self.imputation_values[feature] = (
+                    X[feature].mode().iloc[0]
+                )
+
         X_cleaned = self._clean(X)
 
         self.dropped_features = []
@@ -185,9 +201,10 @@ class ClassificationPreprocessor:
     def _clean(self, X):
         X_processed = X.copy()
 
-        X_processed = X_processed.fillna(
-            self.imputation_values
-        )
+        if self.impute:
+            X_processed = X_processed.fillna(
+                self.imputation_values
+            )
 
         if self.sentinel_strategy == "indicator":
             for feature in self.sentinel_features:
@@ -267,7 +284,7 @@ class ClassificationPreprocessor:
                 columns=self.pca_features,
                 index=X_processed.index
             )
-            
+
         return X_processed
     
     def fit_transform(self, X, y=None):
