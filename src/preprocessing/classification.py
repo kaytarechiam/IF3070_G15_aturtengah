@@ -1,8 +1,7 @@
-from sklearn.preprocessing import (
-    StandardScaler,
-    RobustScaler
-)
+from sklearn.preprocessing import (StandardScaler,RobustScaler)
 import numpy as np
+import pandas as pd
+from sklearn.decomposition import PCA
 
 class ClassificationPreprocessor:
 
@@ -11,7 +10,9 @@ class ClassificationPreprocessor:
         sentinel_strategy="keep",
         scaling="none",
         feature_selection=False,
-        correlation_threshold=0.9
+        correlation_threshold=0.9,
+        use_pca=False,
+        pca_variance=0.95
     ):
         if sentinel_strategy not in ["keep", "indicator"]:
             raise ValueError("Invalid sentinel strategy")
@@ -61,6 +62,22 @@ class ClassificationPreprocessor:
 
         self.dropped_features = []
         self.selected_features = []
+
+        if not 0 < pca_variance < 1:
+            raise ValueError(
+                "PCA variance must be between 0 and 1"
+            )
+
+        if use_pca and scaling == "none":
+            raise ValueError(
+                "PCA requires feature scaling"
+            )
+
+        self.use_pca = use_pca
+        self.pca_variance = pca_variance
+
+        self.pca = None
+        self.pca_features = []
 
     def fit(self, X, y=None):
         self.sentinel_medians = {}
@@ -131,6 +148,35 @@ class ClassificationPreprocessor:
             self.scaler.fit(
                 X_cleaned[self.scaling_features]
             )
+
+        self.pca = None
+        self.pca_features = []
+
+        if self.use_pca:
+            X_scaled = X_cleaned.copy()
+
+            X_scaled = X_scaled.astype({
+                col: "float64"
+                for col in self.scaling_features
+            })
+
+            X_scaled[self.scaling_features] = (
+                self.scaler.transform(
+                    X_scaled[self.scaling_features]
+                )
+            )
+
+            self.pca = PCA(
+                n_components=self.pca_variance,
+                svd_solver="full"
+            )
+
+            self.pca.fit(X_scaled)
+
+            self.pca_features = [
+                f"PC{i + 1}"
+                for i in range(self.pca.n_components_)
+            ]
 
         self.is_fitted = True
 
@@ -215,6 +261,13 @@ class ClassificationPreprocessor:
                 )
             )
 
+        if self.pca is not None:
+            X_processed = pd.DataFrame(
+                self.pca.transform(X_processed),
+                columns=self.pca_features,
+                index=X_processed.index
+            )
+            
         return X_processed
     
     def fit_transform(self, X, y=None):
