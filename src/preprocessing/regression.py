@@ -8,8 +8,21 @@ class RegressionPreprocessor:
         self,
         encode=False,
         log_transform=False,
-        scaling="none"
+        scaling="none",
+        feature_selection=False,
+        correlation_threshold=0.9
     ):
+        if not 0 < correlation_threshold <= 1:
+            raise ValueError(
+                "Invalid correlation threshold."
+            )
+
+        self.feature_selection = feature_selection
+        self.correlation_threshold = correlation_threshold
+
+        self.dropped_features = []
+        self.selected_features = []
+
         if scaling not in ["none", "standard"]:
             raise ValueError(
                 "Invalid scaling strategy."
@@ -122,9 +135,36 @@ class RegressionPreprocessor:
 
         X_encoded = self._encode(X_cleaned)
 
-        self.scaling_features = (
-            self.numeric_features.copy()
-        )
+        self.dropped_features = []
+
+        if self.feature_selection:
+            if y is None:
+                raise ValueError(
+                    "Target is required for feature selection."
+                )
+
+            if not X.index.equals(y.index):
+                raise ValueError(
+                    "Feature and target indices must match."
+                )
+
+            self.dropped_features = self._select_features(
+                X_encoded, y
+            )
+
+        self.selected_features = [
+            col for col in X_encoded.columns
+            if col not in self.dropped_features
+        ]
+
+        X_encoded = X_encoded[
+            self.selected_features
+        ].copy()
+
+        self.scaling_features = [
+            col for col in self.numeric_features
+            if col in self.selected_features
+        ]
 
         self.scaler = None
 
@@ -227,6 +267,46 @@ class RegressionPreprocessor:
             )
 
         return X_processed
+    
+    def _select_features(self, X, y):
+        X_numeric = X[self.numeric_features]
+
+        feature_corr = X_numeric.corr().abs()
+
+        target_corr = (
+            X_numeric.corrwith(y)
+            .abs()
+            .fillna(0)
+        )
+
+        upper_triangle = feature_corr.where(
+            np.triu(
+                np.ones(feature_corr.shape),
+                k=1
+            ).astype(bool)
+        )
+
+        dropped = set()
+
+        for col in upper_triangle.columns:
+            correlated_features = upper_triangle.index[
+                upper_triangle[col]
+                >= self.correlation_threshold
+            ]
+
+            for other in correlated_features:
+                if col in dropped or other in dropped:
+                    continue
+
+                if target_corr[col] >= target_corr[other]:
+                    dropped.add(other)
+                else:
+                    dropped.add(col)
+
+        return [
+            col for col in X_numeric.columns
+            if col in dropped
+        ]
 
     def transform(self, X):
         if not self.is_fitted:
@@ -239,6 +319,10 @@ class RegressionPreprocessor:
         X_processed = self._log_transform(X_processed)
 
         X_processed = self._encode(X_processed)
+
+        X_processed = X_processed[
+            self.selected_features
+        ].copy()
 
         X_processed = self._scale(X_processed)
 
