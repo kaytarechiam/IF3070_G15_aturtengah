@@ -1,10 +1,15 @@
 import numpy as np
 import pandas as pd
-
+from sklearn.preprocessing import OneHotEncoder
 
 class RegressionPreprocessor:
 
-    def __init__(self):
+    def __init__(self, encode=False):
+        self.encode = encode
+
+        self.encoder = None
+        self.encoded_features = []
+        self.numeric_features = []
         self.mean_features = [
             "tinggi_cm",
             "berat_kg"
@@ -67,6 +72,33 @@ class RegressionPreprocessor:
                 X[feature].median()
             )
 
+        X_cleaned = self._clean(X)
+
+        self.numeric_features = [
+            col for col in X_cleaned.columns
+            if col not in self.categorical_features
+        ]
+
+        self.encoder = None
+        self.encoded_features = []
+
+        if self.encode:
+            self.encoder = OneHotEncoder(
+                drop="first",
+                handle_unknown="ignore",
+                sparse_output=False
+            )
+
+            self.encoder.fit(
+                X_cleaned[self.categorical_features]
+            )
+
+            self.encoded_features = (
+                self.encoder.get_feature_names_out(
+                    self.categorical_features
+                ).tolist()
+            )
+
         self.is_fitted = True
 
         return self
@@ -100,6 +132,29 @@ class RegressionPreprocessor:
             )
 
         return X_processed
+    
+    def _encode(self, X):
+        if self.encoder is None:
+            return X.copy()
+
+        X_encoded = self.encoder.transform(
+            X[self.categorical_features]
+        )
+
+        encoded_df = pd.DataFrame(
+            X_encoded,
+            columns=self.encoded_features,
+            index=X.index
+        )
+
+        numeric_df = X[
+            self.numeric_features
+        ].copy()
+
+        return pd.concat(
+            [numeric_df, encoded_df],
+            axis=1
+        )
 
     def transform(self, X):
         if not self.is_fitted:
@@ -107,7 +162,11 @@ class RegressionPreprocessor:
                 "Preprocessor must be fitted first."
             )
 
-        return self._clean(X)
+        X_processed = self._clean(X)
+
+        X_processed = self._encode(X_processed)
+
+        return X_processed
 
     def fit_transform(self, X, y=None):
         self.fit(X, y)
