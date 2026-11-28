@@ -1,6 +1,7 @@
 import numpy as np
 import pandas as pd
 from sklearn.preprocessing import (OneHotEncoder, StandardScaler)
+from sklearn.decomposition import PCA
 
 class RegressionPreprocessor:
 
@@ -10,8 +11,31 @@ class RegressionPreprocessor:
         log_transform=False,
         scaling="none",
         feature_selection=False,
-        correlation_threshold=0.9
+        correlation_threshold=0.9,
+        use_pca=False,
+        pca_variance=0.95
     ):
+        if not 0 < pca_variance < 1:
+            raise ValueError(
+                "Invalid PCA variance threshold."
+            )
+
+        if use_pca and not encode:
+            raise ValueError(
+                "PCA requires categorical encoding."
+            )
+
+        if use_pca and scaling == "none":
+            raise ValueError(
+                "PCA requires feature scaling."
+            )
+
+        self.use_pca = use_pca
+        self.pca_variance = pca_variance
+
+        self.pca = None
+        self.pca_features = []
+
         if not 0 < correlation_threshold <= 1:
             raise ValueError(
                 "Invalid correlation threshold."
@@ -175,6 +199,26 @@ class RegressionPreprocessor:
                 X_encoded[self.scaling_features]
             )
 
+        self.pca = None
+        self.pca_features = []
+
+        if self.use_pca:
+            X_scaled = self._scale(X_encoded)
+
+            self.pca = PCA(
+                n_components=self.pca_variance,
+                svd_solver="full"
+            )
+
+            self.pca.fit(X_scaled)
+
+            self.pca_features = [
+                f"PC{i + 1}"
+                for i in range(
+                    self.pca.n_components_
+                )
+            ]
+
         self.is_fitted = True
 
         return self
@@ -308,6 +352,16 @@ class RegressionPreprocessor:
             if col in dropped
         ]
 
+    def _reduce_dimensions(self, X):
+        if self.pca is None:
+            return X.copy()
+
+        return pd.DataFrame(
+            self.pca.transform(X),
+            columns=self.pca_features,
+            index=X.index
+        )
+
     def transform(self, X):
         if not self.is_fitted:
             raise RuntimeError(
@@ -325,6 +379,10 @@ class RegressionPreprocessor:
         ].copy()
 
         X_processed = self._scale(X_processed)
+
+        X_processed = self._reduce_dimensions(
+            X_processed
+        )
 
         return X_processed
 
