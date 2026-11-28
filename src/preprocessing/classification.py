@@ -15,6 +15,7 @@ class ClassificationPreprocessor:
         pca_variance=0.95,
         impute=True
     ):
+        self.input_features = []
         if sentinel_strategy not in ["keep", "indicator"]:
             raise ValueError("Invalid sentinel strategy")
         
@@ -93,7 +94,62 @@ class ClassificationPreprocessor:
                 "to be disabled."
             )
 
+    def _validate_input(self, X):
+        if not isinstance(X, pd.DataFrame):
+            raise TypeError(
+                "Input must be a pandas DataFrame."
+            )
+
+        if X.empty:
+            raise ValueError("Input must not be empty.")
+
+        if X.columns.duplicated().any():
+            raise ValueError(
+                "Duplicate feature names detected."
+            )
+
+        if "id" in X.columns or "target" in X.columns:
+            raise ValueError(
+                "Input must not contain id or target."
+            )
+
+        non_numeric = X.select_dtypes(
+            exclude="number"
+        ).columns.tolist()
+
+        if non_numeric:
+            raise ValueError(
+                f"Non-numeric features: {non_numeric}"
+            )
+
+        if np.isinf(X.to_numpy(dtype=float)).any():
+            raise ValueError(
+                "Input contains infinite values."
+            )
+
     def fit(self, X, y=None):
+        self.is_fitted = False
+        self.imputation_values = {}
+
+        self._validate_input(X)
+
+        self.input_features = X.columns.tolist()
+
+        if y is not None:
+            if not isinstance(y, pd.Series):
+                raise TypeError(
+                    "Target must be a pandas Series."
+                )
+
+            if not X.index.equals(y.index):
+                raise ValueError(
+                    "Feature and target indices must match."
+                )
+
+            if y.isna().any():
+                raise ValueError(
+                    "Target contains missing values."
+                )
         self.sentinel_medians = {}
 
         if self.sentinel_strategy == "indicator":
@@ -105,8 +161,6 @@ class ClassificationPreprocessor:
                 self.sentinel_medians[feature] = (
                     valid_values.median()
                 )
-        self.is_fitted = False
-        self.imputation_values = {}
 
         if self.impute:
             for feature in self.median_features:
@@ -260,6 +314,10 @@ class ClassificationPreprocessor:
                 "Preprocessor must be fitted first."
             )
 
+        self._validate_input(X)
+
+        X = self._align_features(X)
+
         X_processed = self._clean(X)
 
         X_processed = X_processed[
@@ -290,3 +348,22 @@ class ClassificationPreprocessor:
     def fit_transform(self, X, y=None):
         self.fit(X, y)
         return self.transform(X)
+    
+    def _align_features(self, X):
+        missing_features = [
+            col for col in self.input_features
+            if col not in X.columns
+        ]
+
+        extra_features = [
+            col for col in X.columns
+            if col not in self.input_features
+        ]
+
+        if missing_features or extra_features:
+            raise ValueError(
+                f"Missing features: {missing_features}. "
+                f"Extra features: {extra_features}."
+            )
+
+        return X[self.input_features].copy()
