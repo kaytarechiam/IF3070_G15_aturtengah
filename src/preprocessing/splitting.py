@@ -13,20 +13,11 @@ def split_dataset(
     random_state=RANDOM_STATE
 ):
     if task not in ["classification", "regression"]:
-        raise ValueError(
-            "Task must be classification or regression"
-        )
+        raise ValueError("Task must be classification or regression")
 
-    X = train_df.drop(
-        columns=[ID_COLUMN, TARGET_COLUMN]
-    )
-
+    X = train_df.drop(columns=[ID_COLUMN, TARGET_COLUMN])
     y = train_df[TARGET_COLUMN]
-
-    stratify = (
-        y if task == "classification" else None
-    )
-
+    stratify = y if task == "classification" else None
     X_train, X_val, y_train, y_val = train_test_split(
         X,
         y,
