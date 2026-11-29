@@ -175,7 +175,8 @@ def build_position_masked_features(frame):
     common_columns = [
         column
         for column in engineered.select_dtypes(include="number").columns
-        if not column.startswith("position_")
+        if column not in {"posisi_utama", "kaki_dominan", "tipe_badan"}
+        and not column.startswith("position_")
     ]
 
     missing_interactions = (

@@ -1,0 +1,114 @@
+# Football rating regression improvement log
+
+**IF3070 Dasar Inteligensi Artifisial · Group 15**  
+Updated 30 November 2026 (WIB)
+
+The task is to predict a player's overall rating from the competition features. RMSE is the primary metric, in rating points. The current submitted model has a **reported Kaggle RMSE of 0.36836** and a **local holdout RMSE of 0.3773**.
+
+Implementation lives in `notebooks/regression_modeling.ipynb`, `src/models/linear_regression.py`, and `src/preprocessing/`. Notebook Sections 5–8 cover preparation and evaluation. Sections 9–11 cover the refit, export, and holdout diagnostics.
+
+## Score history
+
+| Model submitted | Five-fold development CV | Holdout seed 42 | Holdout seed 87 | Kaggle RMSE |
+|---|---:|---:|---:|---:|
+| Exact-position linear regression | 0.6013 | 0.5772 | — | 0.56590 |
+| Position-masked NumPy regression | 0.4731 | 0.4532 | — | 0.44528 |
+| Position imputation and residual correction | 0.4025 | 0.4038 | 0.4024 | 0.38927 |
+| Player-profile interactions and rating calibration | 0.3851 | **0.3773** | **0.3801** | **0.36836** |
+
+Local scores come from the shared regression dataset. The Kaggle column records scores reported after submission. A dash means the comparison was unrecorded. Development CV used five folds with grouping by player role and league tier where counts permitted. The first split reserved 2,577 of 12,883 labeled players with seed 42. Seed 87 was used to check the two corrected-model configurations on another split. Ridge was used as an objective-matched proxy in development sweeps. The seed-42 submitted configurations were checked with the NumPy solver.
+
+## Step 1 — Establish the linear baseline
+
+A model with common skill weights treats the same attribute as equally informative for every position. Financial variables also span several orders of magnitude.
+
+1. Split the labeled data before fitting the imputer, encoder, and scaler. Retain player IDs for submission alignment.
+2. Apply log transformations to financial values and standardize numeric predictors. The log transform reduces the influence of very large financial values, and standardization gives the optimizer a better-scaled feature matrix.
+3. Multiply selected skill features by exact-position indicators. These interactions allow, for example, a goalkeeper attribute to contribute differently for keepers and outfield players.
+4. Implement linear regression in NumPy with an unpenalized intercept and optional L1 or L2 penalties. L1 uses soft thresholding. Compare OLS, Lasso, and Ridge on matched data and objectives. Compare plain full-batch gradient descent with FISTA at the same L2 setting and stopping tolerance.
+
+On development folds, the mean prediction scored 6.9856 RMSE, the raw-finance linear baseline scored 1.7052, and its log-finance variant scored 1.4156. Correlation selection and PCA each increased CV RMSE relative to that log-finance baseline. The exact-position model reached 0.6013 CV and 0.5772 holdout RMSE. The three NumPy baselines agreed with their scikit-learn equivalents within 0.001 rating points per holdout prediction.
+
+## Step 2 — Train with masked positions
+
+The exact-position model had 1.4717 RMSE on 123 holdout players with a missing position. For those players, all exact-position skill interactions were zero.
+
+1. Pool mirrored positions into nine families and interact each family with all 34 technical and goalkeeper attributes. Sharing left and right weights gives each family more observations.
+2. Within each training partition, add one copy of each player with a recorded position and mask only that copy's position. Keep its observed rating. This teaches the same regression model to score profiles without a position. Leave each validation row in its observed form.
+3. Add interactions activated by a missing position, so the model can learn different weights for this case. Scale the normalized NumPy L2 coefficient by the ratio of original training rows to augmented rows. This matches the experiment's penalty in the sum-of-squares convention.
+
+Development CV RMSE fell to 0.4731 and holdout RMSE to 0.4532. Missing-position holdout RMSE fell to 0.9682. The full refit had 25,200 rows after augmentation and exported `regression_submission_position_masked.csv`.
+
+## Step 3 — Add position imputation and residual correction
+
+Masking improved predictions when position was unavailable, but technical attributes still carry information about the likely position. For players with recorded positions, the linear model also left predictable errors.
+
+1. Train a logistic classifier on players with recorded positions, using their 34 technical attributes, height, weight, and age. For a missing position, predict the rating under each plausible position and weight the ratings by the estimated position-family probabilities. This retains uncertainty across plausible positions.
+2. Generate out-of-fold linear predictions with three inner folds and seed 124 within the training partition. Fit a histogram gradient-boosted regressor to the observed rating minus that out-of-fold prediction. With cross-fitting, each training residual describes a prediction made on a player excluded from that linear fit.
+3. For recorded positions, add 0.70 times the predicted residual to the linear rating. For missing positions, use the probability-weighted position ratings and apply empirical potential bounds. The upper bound is potential plus two. For players aged 30 or older, the lower bound is potential minus two. Development data had two exceptions to the lower bound, so treat it as a calibration heuristic.
+
+Holdout RMSE improved to 0.4038. Recorded-position RMSE fell from 0.4107 to 0.3900 and missing-position RMSE from 0.9682 to 0.6168. The submission used the trained NumPy regressor, an auxiliary position classifier, and an auxiliary residual model. The fitted components passed the save/load prediction check.
+
+## Step 4 — Add profile interactions and rating calibration
+
+The corrected model still had errors associated with player profile and position uncertainty. The target ratings are integers, and the loss favors the estimated mean rating when multiple integer outcomes are plausible.
+
+1. Add age-by-potential interactions, reputation and skill thresholds, potential relative to reactions, and a release-clause-to-market-value feature based on the difference of the two log-transformed amounts. These features allow player attributes to have different effects across ages and rating ranges within a linear model.
+2. Train residual correction on out-of-fold predictions for players with recorded positions. Use pooled position as a categorical feature and add age, potential, and financial inputs. The selected tree configuration uses 300 boosting iterations, 12 leaves per tree, learning rate 0.06, and at least 35 training rows per leaf. Apply 0.95 times the predicted residual.
+3. Convert the corrected continuous rating into the expected integer rating under a Gaussian calibration with standard deviation 0.26. Sum each nearby integer multiplied by its probability mass. This pulls confident predictions toward an integer while keeping uncertain predictions continuous.
+4. Apply residual correction and integer calibration to each plausible position before averaging. Raise the position probabilities to the power 1.25 and renormalize them. Clip the probability-weighted missing-position prediction using the same empirical potential bounds.
+
+Development CV improved to 0.3851. Seed-42 holdout RMSE was 0.3773, with 0.2613 MAE and 0.9971 R². The recorded- and missing-position RMSEs were 0.3665 and 0.5494, respectively. The full refit exported `regression_submission_profile.csv` and reproduced its predictions after reloading the saved pipeline.
+
+## Where error remains
+
+| Original holdout group | Players | RMSE |
+|---|---:|---:|
+| Players with a recorded position | 2,454 | 0.3665 |
+| Players with a missing position | 123 | 0.5494 |
+| Goalkeepers with a recorded position | 278 | 0.4129 |
+| Forwards with a recorded position | 434 | 0.3989 |
+| Midfielders with a recorded position | 934 | 0.3520 |
+| Defenders with a recorded position | 808 | 0.3473 |
+
+Players with a missing position have the highest per-player error. Players with recorded positions contribute about **90% of the total squared error** because they make up about 95% of the holdout. With the current recorded-position errors, perfect predictions for missing positions would yield about 0.3577 RMSE on the original holdout. A substantial further gain therefore requires improving predictions for recorded positions. Goalkeepers and forwards are useful groups for a focused check.
+
+## Experiment log
+
+### 30 November 2026 — Missing-position weighting and residual averaging
+
+The profile model averages plausible position ratings using the position classifier alone. The position-masked linear model can also estimate a rating from the player's attributes with the position left missing. Test whether agreement with that estimate improves the probability-weighted rating. Separately, test whether averaging residual corrections from different inner splits reduces fitting variability.
+
+- **Missing-position agreement.** Let `p_f` denote the classifier probability for position family `f`, `r_f` its corrected and calibrated rating, and `m` the missing-position linear rating. Multiply the existing weight `p_f^1.25` by `exp(-λ × (r_f - m)^2)` and renormalize across families. This discounts plausible positions that imply very different ratings from the player's position-masked estimate. Use `λ = 0.16` with one residual model.
+- **Residual averaging.** Average three boosted residual models of the same size, trained from out-of-fold predictions with (inner folds, seed) settings (3, 124), (5, 124), and (3, 227). Use the current residual multiplier of 0.95 and rating calibration scale of 0.26. Combine the residual mean with missing-position agreement at `λ = 0.08`.
+- **Role specialists.** Blend additional goalkeeper and forward residual models into the pooled correction. Test whether tailoring residual corrections to higher-error roles improves the overall score.
+
+| Local configuration | Development CV RMSE | Holdout seed 42 RMSE | Holdout seed 87 RMSE |
+|---|---:|---:|---:|
+| Current profile model | 0.3851 | 0.3773 | 0.3801 |
+| Missing-position agreement | 0.3835 | 0.3753 | 0.3789 |
+| Three residual models plus missing-position agreement | **0.3825** | **0.3750** | **0.3782** |
+| Goalkeeper and forward specialists, 25% blend | 0.3854 | 0.3775 | 0.3805 |
+
+The simplest change improved missing-position RMSE from 0.5494 to 0.5202 on seed 42. Averaging the three residual models produced the lowest development CV error and improved both holdouts by roughly 0.002 RMSE. The NumPy implementation reproduced the two reported improvements on the original holdout. The specialist models increased overall error. The two holdouts are alternate splits of the same dataset, and the gains are small enough to treat the new variants as experimental. The Kaggle score of 0.36836 belongs to the submitted profile model.
+
+**Decision.** Keep the comparison in the log. Missing-position agreement is the smallest change to try in a future submission. The three-model version has the strongest local evidence and adds two boosted-model fits. A larger gain depends on reducing error for players with recorded positions.
+
+### 30 November 2026 — Implement missing-position reweighting
+
+The profile regressor scores players with missing positions twice in different ways. First, it estimates a rating from their profile with position left blank. Then it scores each plausible position with residual correction and integer calibration.
+
+Multiply each position family's existing probability weight by `exp(-0.16 × (candidate_rating - masked_rating)^2)` and normalize the resulting weights in log space. The profile-only rating acts as a soft check on the plausible-position estimates. Apply the same empirical potential bounds after the weighted average.
+
+The implementation builds missing-position interactions from numeric model features and excludes categorical columns by name. This keeps the feature schema consistent when an input partition contains only missing positions and its column is inferred as numeric.
+
+The patched NumPy pipeline scored **0.3753 holdout RMSE** compared with **0.3773** for the submitted profile configuration. Missing-position RMSE fell from **0.5494 to 0.5202** across the 123 affected holdout players. Recorded-position holdout RMSE was **0.3665**. The patch also passed an all-missing-position input check. The full-data refit exported 5,522 finite predictions with the ~id,target~ schema and sample ID order.
+
+**Status**. Validated locally. Use `regression_submission_position_reweighted.csv` for the next submission and add the reported Kaggle RMSE to this entry when available.
+
+## Reproduce and update
+
+1. Run the notebook in the repo from a clean kernel. Check the data shapes, seed, and the NumPy versus scikit-learn agreement tests.
+2. Evaluate changes on the same development folds. Fit preprocessing, augmentation, and residual models within their training partitions. Check the overall RMSE and the recorded- and missing-position results on the two holdout splits.
+3. For a selected configuration, refit on all 12,883 labeled rows. Check reload predictions for both position cases and export exactly 5,522 finite predictions as `id,target` in sample ID order.
+4. Add an entry here for each experiment with the change, rationale, settings, evaluation results, and decision. Append the Kaggle score when it is available. Keep earlier entries so their comparisons stay traceable.
