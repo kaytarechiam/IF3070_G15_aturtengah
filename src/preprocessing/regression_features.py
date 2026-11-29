@@ -32,6 +32,31 @@ POSITIONS = (
     "Penyerang Sayap Kanan", "Penyerang Sayap Kiri", "Penyerang Tengah",
 )
 
+POSITION_FAMILIES = {
+    "Bek Kanan": "Bek Samping",
+    "Bek Kiri": "Bek Samping",
+    "Gelandang Kanan": "Gelandang Sayap",
+    "Gelandang Kiri": "Gelandang Sayap",
+    "Penyerang Sayap Kanan": "Penyerang Sayap",
+    "Penyerang Sayap Kiri": "Penyerang Sayap",
+}
+
+POOLED_POSITIONS = tuple(sorted({
+    POSITION_FAMILIES.get(position, position)
+    for position in POSITIONS
+}))
+
+TECHNICAL_SKILLS = (
+    "umpan_silang", "penyelesaian", "akurasi_sundulan", "umpan_pendek",
+    "tendangan_voli", "skill_dribel", "lengkung_bola", "akurasi_tendangan_bebas",
+    "umpan_panjang", "kontrol_bola", "akselerasi", "kecepatan_sprint",
+    "kelincahan", "reaksi", "keseimbangan", "kekuatan_tembakan", "lompatan",
+    "stamina", "kekuatan", "tembakan_jarak_jauh", "agresivitas", "intersepsi",
+    "posisi_mental", "visi", "penalti", "ketenangan", "kesadaran_menjaga",
+    "tekel_berdiri", "tekel_meluncur", "kiper_menyelam", "kiper_menangkap",
+    "kiper_menendang", "kiper_posisi", "kiper_refleks",
+)
+
 POSITION_SKILLS = {
     "Bek": (
         "kesadaran_menjaga", "intersepsi", "tekel_berdiri", "tekel_meluncur",
@@ -57,7 +82,7 @@ def player_groups(frame):
     return role, tier
 
 
-def build_rating_features(frame):
+def build_rating_features(frame, *, pooled_positions=False):
     role, tier = player_groups(frame)
     age = frame["usia"] - 25
     potential = frame["potensi"] - 70
@@ -111,16 +136,28 @@ def build_rating_features(frame):
             derived[f"{column}_hinge_{knot}"] = (frame[column] - knot).clip(lower=0)
 
     for position in POSITIONS:
-        membership = frame["posisi_utama"].eq(position)
+        position_labels = frame["posisi_utama"]
+    position_names = POSITIONS
+
+    if pooled_positions:
+        position_labels = position_labels.replace(POSITION_FAMILIES)
+        position_names = POOLED_POSITIONS
+
+    for position in position_names:
+        membership = position_labels.eq(position)
         group = position.split()[0]
+        skill_columns = TECHNICAL_SKILLS if pooled_positions else POSITION_SKILLS[group]
 
         for name in ("pace", "shooting", "passing", "control", "defending"):
             derived[f"position_{position}_x_{name}"] = membership * skills[name]
 
-        for column in POSITION_SKILLS[group]:
+        for column in skill_columns:
             value = frame[column] - 50
             if column in ("kiper_posisi", "kiper_refleks"):
                 value = value.fillna(skills["keeping"])
+            elif column == "akselerasi":
+                value = value.fillna(frame["kecepatan_sprint"] - 50)
+
             derived[f"position_{position}_x_{column}"] = membership * value
 
         for column in FINANCIAL_KNOTS:
@@ -130,3 +167,35 @@ def build_rating_features(frame):
 
     engineered = pd.DataFrame(derived, index=frame.index, dtype=np.float64)
     return pd.concat([frame.assign(level_liga=tier), engineered], axis=1)
+
+def build_position_masked_features(frame):
+    engineered = build_rating_features(frame, pooled_positions=True)
+    missing = engineered["posisi_utama"].isna().astype(float)
+
+    common_columns = [
+        column
+        for column in engineered.select_dtypes(include="number").columns
+        if not column.startswith("position_")
+    ]
+
+    missing_interactions = (
+        engineered[common_columns]
+        .fillna(0)
+        .mul(missing, axis=0)
+        .add_prefix("missing_position_x_")
+    )
+
+    return pd.concat([engineered, missing_interactions], axis=1)
+
+
+def make_position_masked_training(raw_features, target):
+    if not raw_features.index.equals(target.index):
+        raise ValueError("Training features and targets must have identical indices.")
+
+    known_position = raw_features["posisi_utama"].notna()
+    masked_rows = raw_features.loc[known_position].assign(posisi_utama=np.nan)
+
+    augmented_features = pd.concat([raw_features, masked_rows], ignore_index=True)
+    augmented_target = pd.concat([target, target.loc[known_position]], ignore_index=True)
+
+    return build_position_masked_features(augmented_features), augmented_target
