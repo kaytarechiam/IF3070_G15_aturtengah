@@ -3,7 +3,7 @@
 **IF3070 Dasar Inteligensi Artifisial · Group 15**  
 Updated 30 November 2026 (WIB)
 
-The task is to predict a player's overall rating from the competition features. RMSE is the primary metric, in rating points. The current submitted model has a **reported Kaggle RMSE of 0.36836** and a **local holdout RMSE of 0.3773**.
+The task is to predict a player's overall rating from the competition features. RMSE is the primary metric, in rating points. The current submitted model has a **reported Kaggle RMSE of 0.36798** and a **local holdout RMSE of 0.3753**.
 
 Implementation lives in `notebooks/regression_modeling.ipynb`, `src/models/linear_regression.py`, and `src/preprocessing/`. Notebook Sections 5–8 cover preparation and evaluation. Sections 9–11 cover the refit, export, and holdout diagnostics.
 
@@ -14,7 +14,9 @@ Implementation lives in `notebooks/regression_modeling.ipynb`, `src/models/linea
 | Exact-position linear regression | 0.6013 | 0.5772 | — | 0.56590 |
 | Position-masked NumPy regression | 0.4731 | 0.4532 | — | 0.44528 |
 | Position imputation and residual correction | 0.4025 | 0.4038 | 0.4024 | 0.38927 |
-| Player-profile interactions and rating calibration | 0.3851 | **0.3773** | **0.3801** | **0.36836** |
+| Player-profile interactions and rating calibration | 0.3851 | 0.3773 | 0.3801 | 0.36836 |
+| Profile model with missing-position reweighting | 0.3835 | **0.3753** | **0.3789** | **0.36798** |
+
 
 Local scores come from the shared regression dataset. The Kaggle column records scores reported after submission. A dash means the comparison was unrecorded. Development CV used five folds with grouping by player role and league tier where counts permitted. The first split reserved 2,577 of 12,883 labeled players with seed 42. Seed 87 was used to check the two corrected-model configurations on another split. Ridge was used as an objective-matched proxy in development sweeps. The seed-42 submitted configurations were checked with the NumPy solver.
 
@@ -104,7 +106,41 @@ The implementation builds missing-position interactions from numeric model featu
 
 The patched NumPy pipeline scored **0.3753 holdout RMSE** compared with **0.3773** for the submitted profile configuration. Missing-position RMSE fell from **0.5494 to 0.5202** across the 123 affected holdout players. Recorded-position holdout RMSE was **0.3665**. The patch also passed an all-missing-position input check. The full-data refit exported 5,522 finite predictions with the ~id,target~ schema and sample ID order.
 
-**Status**. Validated locally. Use `regression_submission_position_reweighted.csv` for the next submission and add the reported Kaggle RMSE to this entry when available.
+**Status**. The Kaggle submission `regression_submission_position_reweighted.csv` scored **0.36798 RMSE**, down **0.00038** from 0.36836.
+
+### 30 November 2026 — Evaluate market-value calibration
+
+The profile features already include market value and release clause. The calibration experiment estimates the typical value at each plausible rating so it can distinguish nearby integer ratings. Each valuation model was fitted on the training rows of the corresponding split, using the observed rating as a predictor of log price. During validation, the valuation models received candidate ratings generated from the pipeline prediction. The held-out ratings were used to compute RMSE.
+1. Fit a histogram gradient-boosted regressor with absolute-error loss for log market value, using positive market values. Condition on the rating, age, potential, potential minus rating, a goalkeeper skill indicator, position group, international reputation, and rounded league tier.
+2. Score eight integer ratings from three below to four above the floor of the current prediction. Use a Gaussian prior centered on the current prediction with scale 0.42. Weight each candidate by a Student-t residual score with three degrees of freedom and log-market-value scale 0.08. Normalize the resulting weights and predict their weighted mean rating.
+3. Test a second valuation model for log release clause with scale 0.20 and log-weight multiplier 0.25. For each variant, keep the current prediction when none of its valuation inputs are positive and finite.
+
+| Local configuration | Development CV RMSE | Holdout seed 42 RMSE | Holdout seed 87 RMSE |
+|---|---:|---:|---:|
+| Current reweighted pipeline | 0.3835 | 0.3753 | 0.3789 |
+| Market-value calibration | 0.3298 | 0.3200 | 0.3221 |
+| Market-value and release-clause calibration agreement | **0.3295** | **0.3199** | **0.3220** |
+
+The CV comparison and market-only holdouts use the objective-matched Ridge proxy. The two-valuation holdout scores were verified with the NumPy rating pipeline. On seed 42, recorded-position RMSE fell from 0.3665 to 0.3114 and missing-position RMSE fell from 0.5202 to 0.4578 with both valuation inputs. The same calibration improved all four main position groups and all four observed league tiers on both holdouts. Gains concentrated in rows with a positive market value. The release-clause term reduced CV RMSE by 0.00025 compared with the market-only variant.
+
+**Decision**. Advance the market-only variant to the next implementation experiment. One valuation model delivers almost the entire gain. These scores are local, and the current reported Kaggle RMSE is 0.36798.
+
+### 30 November 2026 — Implement market-value calibration
+
+Section 7 fits one auxiliary valuation model on rows with a positive, finite nilai_pasar. The model minimizes absolute error on log market value with 300 boosting iterations, 20 leaves per tree, a learning rate of 0.07, a minimum of 24 rows per leaf, and L2 regularization of 0.5. Early stopping is disabled so the full-data refit uses the same iteration count as the holdouts.
+
+At inference, the NumPy rating pipeline supplies the center of the eight candidate ratings. The valuation model updates the candidate weights using the observed market value. Players without a usable market value keep their profile prediction. The holdout comparison displays both prediction variants, and the error analysis uses the calibrated prediction.
+
+| NumPy Pipeline | Holdout seed 42 RMSE | Holdout seed 42 MAE | Holdout seed 87 RMSE |
+|---|---:|---:|---:|
+| Profile with position reweighting | 0.37528 | 0.26036 | 0.37895 |
+| Profile with market-value calibration | **0.32001** | **0.18500** | **0.32207** |
+
+On seed 42, recorded-position RMSE fell from 0.36651 to 0.31138 and missing-position RMSE fell from 0.52020 to 0.45945. Predictions matched exactly for the 346 holdout players without a positive market value. Verification ran locally with scikit-learn 1.8.0. The repository pins version 1.7.2.
+
+The full-data refit saved the pipeline as `regression_rating_market_calibrated.joblib` and passed the reload prediction check across both position cases. The export contained 5,522 finite predictions with the `id,target` header, unique IDs, and the sample submission order.
+
+**Status**. Candidate verified locally. Submit `regression_submission_market_calibrated.csv` and record its Kaggle RMSE here. The reported RMSE of 0.36798 belongs to the position-reweighted submission.
 
 ## Reproduce and update
 
