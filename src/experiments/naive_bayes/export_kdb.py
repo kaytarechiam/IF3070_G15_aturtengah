@@ -12,6 +12,18 @@ from .utils.kdb import fit_log_likelihood_weights
 from .utils.pipeline import _kdb_components, _oof_weight_inputs
 
 
+def predict_weighted_kdb(X_train, y_train, X_eval):
+    settings = {"k": FINAL_KDB_K, "cleaning": SELECTED_KDB_CLEANING, "n_bins": SELECTED_KDB_BINS}
+    with threadpool_limits(limits=1):
+        oof, oof_priors = _oof_weight_inputs(X_train, y_train, 3, CONFIRMATION_FOLD_SEED, **settings)
+        weights, bias = fit_log_likelihood_weights(oof, oof_priors, y_train, penalty=FINAL_KDB_PENALTY)
+        components, prior = _kdb_components(X_train, y_train, X_eval, **settings)
+        logits = prior + components @ weights + bias
+        if not np.isfinite(logits).all():
+            raise ValueError("Weighted KDB requires finite scores")
+        return np.exp(-np.logaddexp(0, -logits))
+
+
 def export_weighted_kdb(train, *, data_dir=DATA_DIR, output_path=FINAL_KDB_SUBMISSION_PATH):
     data_dir, output_path = Path(data_dir), Path(output_path)
     test = pd.read_csv(data_dir / "test.csv", dtype={"id": "string"})
@@ -24,15 +36,7 @@ def export_weighted_kdb(train, *, data_dir=DATA_DIR, output_path=FINAL_KDB_SUBMI
         raise ValueError("Kaggle test IDs must match the sample submission in order and be unique")
 
     X, y = train.drop(columns=["id", "target"]), train["target"]
-    settings = {"k": FINAL_KDB_K, "cleaning": SELECTED_KDB_CLEANING, "n_bins": SELECTED_KDB_BINS}
-    with threadpool_limits(limits=1):
-        oof, oof_priors = _oof_weight_inputs(X, y, 3, CONFIRMATION_FOLD_SEED, **settings)
-        weights, bias = fit_log_likelihood_weights(oof, oof_priors, y, penalty=FINAL_KDB_PENALTY)
-        components, prior = _kdb_components(X, y, test.drop(columns="id"), **settings)
-        logits = prior + components @ weights + bias
-        if not np.isfinite(logits).all():
-            raise ValueError("Weighted KDB submission requires finite scores")
-        probability = np.exp(-np.logaddexp(0, -logits))
+    probability = predict_weighted_kdb(X, y, test.drop(columns="id"))
 
     submission = pd.DataFrame({"id": ids, "target": probability})
     output_path.parent.mkdir(parents=True, exist_ok=True)
