@@ -3,7 +3,7 @@
 **IF3070 Dasar Inteligensi Artifisial · Group 15**  
 Updated 2 December 2026 (WIB)
 
-The task is to predict a player's overall rating from the competition features. RMSE is the primary metric, in rating points. The current submitted model has a **reported Kaggle RMSE of 0.31180** and a **local holdout RMSE of 0.32001**.
+The task is to predict a player's overall rating from the competition features. RMSE is the primary metric, in rating points. The current submitted model has a **reported Kaggle RMSE of 0.28564** and a **local holdout RMSE of 0.29498**.
 
 Implementation lives in `notebooks/regression_modeling.ipynb`, `src/models/linear_regression.py`, and `src/preprocessing/`. Notebook Sections 5–8 cover preparation and evaluation. Sections 9–11 cover the refit, export, and holdout diagnostics.
 
@@ -15,8 +15,9 @@ Implementation lives in `notebooks/regression_modeling.ipynb`, `src/models/linea
 | Position-masked NumPy regression | 0.4731 | 0.4532 | — | 0.44528 |
 | Position imputation and residual correction | 0.4025 | 0.4038 | 0.4024 | 0.38927 |
 | Player-profile interactions and rating calibration | 0.3851 | 0.3773 | 0.3801 | 0.36836 |
-| Profile model with missing-position reweighting | 0.3835 | **0.3753** | **0.3789** | **0.36798** |
-| Profile model with market-value calibration | 0.3298 | **0.32001** | **0.32207** | **0.31180** |
+| Profile model with missing-position reweighting | 0.3835 | 0.3753 | 0.3789 | 0.36798 |
+| Profile model with market-value calibration | 0.3298 | 0.32001 | 0.32207 | 0.31180 |
+| Equal-weight blend of local density and candidate matching | **0.30357** | **0.29498** | **0.29834** | **0.28564** |
 
 Local scores come from the shared regression dataset. The Kaggle column records scores reported after submission. A dash means the comparison was unrecorded. Development CV used five folds with grouping by player role and league tier where counts permitted. The first split reserved 2,577 of 12,883 labeled players with seed 42. Seed 87 was used to check the two corrected-model configurations on another split. Ridge was used as an objective-matched proxy in development sweeps. The seed-42 submitted configurations were checked with the NumPy solver.
 
@@ -142,6 +143,46 @@ The full-data refit saved the pipeline as `regression_rating_market_calibrated.j
 
 **Status**. The submitted `regression_submission_market_calibrated.csv` scored **0.31180** Kaggle RMSE, down **0.05618** from 0.36798.
 
+### 2 Desember 2026 — Diagnose remaining rating errors
+
+The notebook at 3497b93 reproduced 0.32001 RMSE on seed 42 and 0.32207 on seed 87. Both evaluations refitted the current NumPy-based pipeline on their respective training partitions. The comparison used scikit-learn 1.8.0.
+
+| Holdout group | Players, seed 42 | RMSE, seed 42 | Share of squared error, seed 42 | Share of squared error, seed 87 |
+|---|---:|---:|---:|---:|
+| Recorded position and positive market value | 2,119 | 0.2934 | 69.1% | 66.4% |
+| Recorded position and unavailable market value | 335 | 0.4071 | 21.0% | 23.5% |
+| Missing position and positive market value | 112 | 0.4394 | 8.2% | 9.6% |
+| Missing position and unavailable market value | 11 | 0.6281 | 1.6% | 0.5% |
+
+Absolute errors above 0.5 rating points accounted for approximately 80% of squared error on both splits. The recorded-position group with a positive market value contributes the most error overall because it covers most players. In the competition test set, 4,680 rows have a positive market value, 753 have only a usable release clause, and 89 have neither.
+
+An exploratory fixed-setting check reused the fitted market value model. Reducing MARKET_LOG_VALUE_SCALE from 0.08 to 0.06 produced RMSE of 0.31777 and 0.31941. Changing only MARKET_RATING_SCALE from 0.42 to 0.46 produced 0.31966 and 0.32115. A release-clause calibration applied only to rows without a usable market value produced 0.31962 and 0.32175 at weight 0.75. Holdout outcomes inform which settings deserve a development-fold trial.
+
+Decision. Prioritize a small cross-validated sweep of the two market calibration scales. Then check whether making the log-value scale depend on out-of-fold valuation error by player group improves on the tuned global scales. Record RMSE and squared-error contributions by market-value availability, position, and league tier. The 0.31180 result belongs to the previous market-value submission.
+
+### Compare calibration tuning with local and learned market evidence
+
+The experiment started from 3497b93 and used the five stratified development folds. Each fold refit the NumPy rating pipeline and its auxiliary models from that fold's training rows. The development folds selected the configurations. Seeds 42 and 87 checked the selected settings with separate holdout fits.
+
+| Configuration | Five-fold development RMSE | Holdout 42 RMSE | Holdout 87 RMSE |
+|---|---:|---:|---:|
+| Submitted market-value calibration | 0.32977 | 0.32001 | 0.32207 |
+| Tuned global scales | 0.32638 | 0.31736 | 0.31953 |
+| Age- and goalkeeper-specific valuation scales | 0.32086 | 0.31228 | 0.31505 |
+| Empirical potential-gap weighting | 0.32495 | 0.31509 | 0.31721 |
+| Direct market-to-rating blend | 0.33145 | 0.32067 | 0.32377 |
+| Local market density | 0.30933 | 0.30246 | 0.30271 |
+| Learned candidate matching | 0.30790 | 0.29815 | 0.30484 |
+| Equal-weight blend of local density and candidate matching | **0.30357** | **0.29498** | **0.29834** |
+
+The best global scales were 0.38 for the initial rating and 0.055 for the log market-value error. Group-based scales used out-of-fold log-price residuals by age band and goalkeeper status, shrunk toward the overall median. Potential-gap weighting estimated how likely the difference between potential and rating was at a player's age.
+
+Both selected predictors reuse the current initial prediction, its eight candidate ratings, and its rating scale of 0.42. The local method looks up training players whose actual rating matches each candidate. It weights those players by similarity in age, potential, goalkeeper status, reputation, role, and league tier. It applies a Student-t kernel to the difference between each neighbor's log market value and the observed log value. The selected age, potential, and log-value bandwidths were 0.7, 1.4, and 0.02. The HGB valuation score uses log-value scale 0.06 and serves as a fallback when the weighted neighborhood has insufficient support. Where support is adequate, the local method gives both log scores equal weight. [Hyndman, Bashtannyk, and Grunwald (1996), Estimating and Visualizing Conditional Densities](https://doi.org/10.1080/10618600.1996.10474715).
+
+The matcher is a histogram gradient-boosted classifier. It learns from each training player's true rating and the six neighboring alternatives within three points. Its inputs include the candidate profile features, the observed log price, and signed and absolute price errors. Three inner folds generate these price errors using valuation fits that excluded the corresponding players. At inference, each method normalizes its candidate weights and yields a weighted mean rating. The blend averages those two ratings. Rows without a positive, finite market value use their profile prediction. [scikit-learn 1.7.2, HistGradientBoostingClassifier](https://scikit-learn.org/1.7/modules/generated/sklearn.ensemble.HistGradientBoostingClassifier.html).
+
+**Status**. The market-evidence blend scored **0.28564** Kaggle RMSE (reported 2 December 2026), down **0.02616** (8.39%) from the previous market-value calibration score of 0.31180.
+
 ## Scope and References
 
 The development uses IF3070 Materi 11 - Linear Regression & Logistic Regression (2026) from the lecture. The references outside of the lecture is then documented here.
@@ -150,6 +191,7 @@ The development uses IF3070 Materi 11 - Linear Regression & Logistic Regression 
 The NumPy implementation in `src/models/linear_regression.py` uses a full-batch gradient step and extrapolates the next evaluation point using the change between successive weight vectors. When L1 is active, a soft-thresholding step implements the L1 proximal operator. The notebook's bonus experiment uses the same L2 objective, feature matrix, and tolerance for both optimizers. In the recorded run, batch gradient descent took 83,204 iterations and 2.481 seconds, while FISTA took 7,151 iterations and 0.357 seconds. Their holdout RMSEs were 1.380101 and 1.380102, respectively. The comparison supports an optimization-speed benefit. [Beck and Teboulle (2009), A Fast Iterative Shrinkage-Thresholding Algorithm for Linear Inverse Problems, SIAM Journal on Imaging Sciences, 2(1), 183–202](https://epubs.siam.org/doi/10.1137/080716542).
 
 ### Auxiliary prediction and calibration methods
+
 - **Position masking and multiclass position averaging**. The multiclass logistic classifier is an extension of the lecture's binary model. Training-only masked copies give the rating model examples with unavailable positions. At inference, estimating several plausible position families and averaging their rating predictions preserves position uncertainty. The law of total expectation motivates probability-weighted averaging. Pooling mirrored positions, tempering classifier probabilities, and weighting agreement with the masked estimate are project-specific choices selected through local validation. [scikit-learn 1.7.2, LogisticRegression](https://scikit-learn.org/1.7/modules/generated/sklearn.linear_model.LogisticRegression.html) and [Pishro-Nik, Conditioning and Independence](https://www.probabilitycourse.com/chapter5/5_1_3_conditioning_independence.php).
 - **Out-of-fold residual correction**. Three inner folds produce linear predictions on players excluded from the corresponding fit. A histogram gradient-boosted regressor learns actual rating minus that out-of-fold prediction. The submission uses a NumPy linear regressor as its rating anchor, then adds a scaled estimate of its residual. The second-stage training follows the same out-of-fold principle as stacking and can capture nonlinear errors that the linear score leaves. [scikit-learn 1.7.2, StackingRegressor](https://scikit-learn.org/1.7/modules/generated/sklearn.ensemble.StackingRegressor.html) and [scikit-learn 1.7.2, HistGradientBoostingRegressor](https://scikit-learn.org/1.7/modules/generated/sklearn.ensemble.HistGradientBoostingRegressor.html).
 - **Soft integer calibration**. With a normal distribution centered on the corrected rating, the probability mass of an integer is the CDF difference between its upper and lower half-point boundaries. Averaging the integers with these masses preserves uncertainty close to a rounding boundary. The scale of 0.26 is a project setting. [SciPy, Normal CDF](https://docs.scipy.org/doc/scipy/reference/generated/scipy.special.ndtr.html).
