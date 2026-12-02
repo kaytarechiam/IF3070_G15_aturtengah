@@ -21,7 +21,6 @@ OUTPUT_DIR = Path(__file__).resolve().parents[2] / "output" / "naive_bayes"
 
 
 def evaluate_naive_bayes(output_dir=OUTPUT_DIR):
-    """Compare both models on the shared holdout and write report artefacts."""
     data = prepare_data(
         task="classification",
         preprocessing_config={"impute": True, "scaling": "standard"},
@@ -58,7 +57,7 @@ def evaluate_naive_bayes(output_dir=OUTPUT_DIR):
 
     plots = list(predictions.items())
     if np.array_equal(plots[0][1], plots[1][1]):
-        plots = [("Gaussian Naive Bayes — kedua model", plots[0][1])]
+        plots = [("Gaussian Naive Bayes: scratch dan scikit-learn", plots[0][1])]
     figure, axes = plt.subplots(1, len(plots), figsize=(6 * len(plots), 4.5), squeeze=False)
     try:
         for ax, (title, predicted) in zip(axes[0], plots):

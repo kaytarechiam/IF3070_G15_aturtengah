@@ -1,9 +1,11 @@
 import numpy as np
 
+from src.experiments.naive_bayes.utils.naive_bayes import CategoricalNaiveBayes
+
+__all__ = ["GaussianNaiveBayes", "CategoricalNaiveBayes"]
+
 
 class GaussianNaiveBayes:
-    """Naive Bayes classifier for numeric features."""
-
     def __init__(self, var_smoothing=1e-9):
         if not np.isfinite(var_smoothing) or var_smoothing <= 0:
             raise ValueError("var_smoothing must be finite and positive")
@@ -22,8 +24,6 @@ class GaussianNaiveBayes:
         if y.ndim != 1 or len(y) != len(X) or len(y) == 0:
             raise ValueError("y must contain one label per row in a nonempty X")
 
-        # Class priors and maximum-score rule: KNN–Naive Bayes lecture slides,
-        # pp. 16–18. For numeric features, use a Gaussian density per class.
         self.classes_, counts = np.unique(y, return_counts=True)
         self.log_priors_ = np.log(counts / len(y))
         grouped = [X[y == label] for label in self.classes_]
@@ -50,8 +50,6 @@ class GaussianNaiveBayes:
         return self.classes_[scores.argmax(axis=1)]
 
     def predict_proba(self, X):
-        """Return probability columns in classes_ order."""
         scores = self._joint_log_likelihood(X)
-        # Subtract the row maximum before exponentiating to avoid underflow.
         probabilities = np.exp(scores - scores.max(axis=1, keepdims=True))
         return probabilities / probabilities.sum(axis=1, keepdims=True)

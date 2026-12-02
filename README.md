@@ -28,3 +28,18 @@ The development pipeline uses an 80:20 training-validation split with a default 
 For final Kaggle submissions, use `prepare_submission_data()` to fit preprocessing on the complete labeled dataset.
 
 See [Preprocessing Documentation](docs/PREPROCESSING.md) for supported configurations, model-specific recommendations, API references, and development conventions.
+
+## Naive Bayes
+
+- **Baseline wajib:** jalankan `python -m src.evaluation.naive_bayes` untuk membandingkan Gaussian Naive Bayes NumPy dengan scikit-learn.
+- **Bonus optimisasi:** jalankan [notebook Naive Bayes](notebooks/naive_bayes_experiments.ipynb#7) untuk mereproduksi evaluasi lokal KDB berbobot.
+
+Kode bonus berada di [`src/experiments/naive_bayes/`](src/experiments/naive_bayes/).
+`run_naive_bayes.py` mengevaluasi pembanding kategorikal, `run_kdb.py` menjalankan
+evaluasi KDB, dan `run_tuning.py` menjalankan penalaan. Model, preprocessing
+khusus, dan pipeline per fold ada di `utils/`. Kode preprocessing bersama PIC 4
+tetap di `src/preprocessing/`.
+
+`Run All` di notebook membuat ulang [CSV submisi KDB berbobot](output/naive_bayes/final/submission_kdb_weighted.csv)
+secara bawaan. Untuk membuat CSV saja, jalankan `python -m src.experiments.naive_bayes.export_kdb`.
+Kedua cara hanya menulis file lokal; tidak ada unggahan otomatis.
