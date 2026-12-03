@@ -1,0 +1,3365 @@
+{
+  "format": "decision-tree-c45-v3",
+  "parameters": {
+    "max_depth": 8,
+    "min_samples_split": 2,
+    "min_samples_leaf": 2,
+    "min_gain": 0.0,
+    "prune": true,
+    "confidence_factor": 0.25
+  },
+  "classes": [
+    0,
+    1
+  ],
+  "class_dtype": "int64",
+  "feature_names": [
+    "panjang_url",
+    "panjang_hostname",
+    "alamat_ip",
+    "jumlah_titik",
+    "jumlah_tanda_hubung",
+    "jumlah_at",
+    "jumlah_tanda_tanya",
+    "jumlah_dan",
+    "jumlah_sama_dengan",
+    "jumlah_garis_bawah",
+    "jumlah_tilde",
+    "jumlah_persen",
+    "jumlah_garis_miring",
+    "jumlah_bintang",
+    "jumlah_titik_dua",
+    "jumlah_koma",
+    "jumlah_titik_koma",
+    "jumlah_dolar",
+    "jumlah_spasi",
+    "jumlah_www",
+    "jumlah_com",
+    "jumlah_garis_miring_ganda",
+    "http_di_path",
+    "token_https",
+    "domain_punycode",
+    "port_nonstandar",
+    "tld_di_path",
+    "tld_di_subdomain",
+    "subdomain_abnormal",
+    "jumlah_subdomain",
+    "awalan_akhiran",
+    "domain_acak",
+    "layanan_pemendek",
+    "ekstensi_path",
+    "jumlah_redirect",
+    "jumlah_redirect_eksternal",
+    "panjang_kata_mentah",
+    "pengulangan_karakter",
+    "kata_terpendek_mentah",
+    "kata_terpendek_host",
+    "kata_terpendek_path",
+    "kata_terpanjang_mentah",
+    "kata_terpanjang_host",
+    "kata_terpanjang_path",
+    "petunjuk_phishing",
+    "domain_di_merek",
+    "merek_di_subdomain",
+    "merek_di_path",
+    "tld_mencurigakan",
+    "laporan_statistik",
+    "jumlah_hyperlink",
+    "jumlah_css_eksternal",
+    "formulir_login",
+    "favicon_eksternal",
+    "penggunaan_iframe",
+    "jendela_popup",
+    "event_onmouseover",
+    "klik_kanan",
+    "judul_kosong",
+    "domain_di_judul",
+    "domain_dengan_copyright",
+    "domain_terdaftar_whois",
+    "durasi_registrasi_domain",
+    "usia_domain",
+    "lalu_lintas_web",
+    "catatan_dns",
+    "indeks_google",
+    "peringkat_halaman",
+    "rasio_digit_url",
+    "rasio_digit_host",
+    "rata_kata_mentah",
+    "rata_kata_host",
+    "rata_kata_path",
+    "rasio_hyperlink_internal",
+    "rasio_hyperlink_eksternal",
+    "rasio_redirect_eksternal",
+    "rasio_error_eksternal",
+    "tautan_dalam_tag",
+    "rasio_media_internal",
+    "rasio_media_eksternal",
+    "anchor_aman"
+  ],
+  "feature_types": [
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric"
+  ],
+  "feature_importances": [
+    0.0,
+    0.002213512997273036,
+    0.0,
+    0.0,
+    0.016150953795382356,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0011256657610649002,
+    0.0,
+    0.00883760735616308,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.013138629586723913,
+    0.0,
+    0.0013955531322797448,
+    0.000601546186233572,
+    0.0,
+    0.0,
+    0.007173109010560239,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0030868436324558604,
+    0.0,
+    0.0019373124837328962,
+    0.0,
+    0.0,
+    0.0,
+    0.04226431414732981,
+    0.00698334691312433,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0019723826856154055,
+    0.07580723689367637,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.05534380788622524,
+    0.010192663216333464,
+    0.0,
+    0.6182856551620358,
+    0.10739439336490268,
+    0.0009253706301915493,
+    0.012623174540222387,
+    0.0,
+    0.0,
+    0.0037983106599566267,
+    0.0,
+    0.005730362736493577,
+    0.0012915680318743997,
+    0.0017266791901486744,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "category_values": {},
+  "default_counts": [
+    15.0,
+    21.0
+  ],
+  "unpruned_condition_count": 283,
+  "pruned_conditions": 105,
+  "rules": [
+    {
+      "conditions": [
+        {
+          "feature_index": 43,
+          "feature_type": "numeric",
+          "threshold": 38.5,
+          "branch": "right"
+        },
+        {
+          "feature_index": 76,
+          "feature_type": "numeric",
+          "threshold": 0.22277697090891002,
+          "branch": "left"
+        },
+        {
+          "feature_index": 68,
+          "feature_type": "numeric",
+          "threshold": 0.026481177199091537,
+          "branch": "right"
+        }
+      ],
+      "class_index": 1,
+      "class_counts": [
+        0.0,
+        228.0
+      ],
+      "estimated_accuracy": 0.9939382088168793
+    },
+    {
+      "conditions": [
+        {
+          "feature_index": 66,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "right"
+        },
+        {
+          "feature_index": 63,
+          "feature_type": "numeric",
+          "threshold": 9003.0,
+          "branch": "left"
+        },
+        {
+          "feature_index": 67,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 75,
+          "feature_type": "numeric",
+          "threshold": 0.6634178489641357,
+          "branch": "left"
+        }
+      ],
+      "class_index": 1,
+      "class_counts": [
+        11.0,
+        1693.0
+      ],
+      "estimated_accuracy": 0.9917754565126108
+    },
+    {
+      "conditions": [
+        {
+          "feature_index": 66,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "right"
+        },
+        {
+          "feature_index": 63,
+          "feature_type": "numeric",
+          "threshold": 9003.0,
+          "branch": "left"
+        },
+        {
+          "feature_index": 67,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 75,
+          "feature_type": "numeric",
+          "threshold": 0.6634178489641357,
+          "branch": "left"
+        },
+        {
+          "feature_index": 74,
+          "feature_type": "numeric",
+          "threshold": 0.029282074865630735,
+          "branch": "left"
+        },
+        {
+          "feature_index": 74,
+          "feature_type": "numeric",
+          "threshold": 0.009810077864544872,
+          "branch": "left"
+        }
+      ],
+      "class_index": 1,
+      "class_counts": [
+        6.0,
+        1019.0
+      ],
+      "estimated_accuracy": 0.991753268120725
+    },
+    {
+      "conditions": [
+        {
+          "feature_index": 66,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "right"
+        },
+        {
+          "feature_index": 63,
+          "feature_type": "numeric",
+          "threshold": 9003.0,
+          "branch": "left"
+        },
+        {
+          "feature_index": 50,
+          "feature_type": "numeric",
+          "threshold": 108.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 4,
+          "feature_type": "numeric",
+          "threshold": 3.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 67,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "left"
+        }
+      ],
+      "class_index": 1,
+      "class_counts": [
+        11.0,
+        1608.0
+      ],
+      "estimated_accuracy": 0.991344026433005
+    },
+    {
+      "conditions": [
+        {
+          "feature_index": 67,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 43,
+          "feature_type": "numeric",
+          "threshold": 1.5,
+          "branch": "right"
+        },
+        {
+          "feature_index": 4,
+          "feature_type": "numeric",
+          "threshold": 3.5,
+          "branch": "left"
+        }
+      ],
+      "class_index": 1,
+      "class_counts": [
+        14.0,
+        1621.0
+      ],
+      "estimated_accuracy": 0.9894252467987994
+    },
+    {
+      "conditions": [
+        {
+          "feature_index": 66,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "right"
+        },
+        {
+          "feature_index": 63,
+          "feature_type": "numeric",
+          "threshold": 9003.0,
+          "branch": "left"
+        },
+        {
+          "feature_index": 67,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "left"
+        }
+      ],
+      "class_index": 1,
+      "class_counts": [
+        16.0,
+        1800.0
+      ],
+      "estimated_accuracy": 0.9892844835236245
+    },
+    {
+      "conditions": [
+        {
+          "feature_index": 66,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "right"
+        },
+        {
+          "feature_index": 63,
+          "feature_type": "numeric",
+          "threshold": 9003.0,
+          "branch": "left"
+        },
+        {
+          "feature_index": 63,
+          "feature_type": "numeric",
+          "threshold": 8761.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 16,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "right"
+        }
+      ],
+      "class_index": 1,
+      "class_counts": [
+        0.0,
+        125.0
+      ],
+      "estimated_accuracy": 0.9889709163809315
+    },
+    {
+      "conditions": [
+        {
+          "feature_index": 66,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "right"
+        },
+        {
+          "feature_index": 63,
+          "feature_type": "numeric",
+          "threshold": 9003.0,
+          "branch": "right"
+        },
+        {
+          "feature_index": 74,
+          "feature_type": "numeric",
+          "threshold": 0.9696513558485611,
+          "branch": "left"
+        }
+      ],
+      "class_index": 0,
+      "class_counts": [
+        100.0,
+        0.0
+      ],
+      "estimated_accuracy": 0.9862327044933592
+    },
+    {
+      "conditions": [
+        {
+          "feature_index": 66,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "right"
+        },
+        {
+          "feature_index": 63,
+          "feature_type": "numeric",
+          "threshold": 9003.0,
+          "branch": "left"
+        },
+        {
+          "feature_index": 64,
+          "feature_type": "numeric",
+          "threshold": 6660889.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 69,
+          "feature_type": "numeric",
+          "threshold": 0.06575675658147578,
+          "branch": "right"
+        },
+        {
+          "feature_index": 64,
+          "feature_type": "numeric",
+          "threshold": 7536.0,
+          "branch": "left"
+        }
+      ],
+      "class_index": 1,
+      "class_counts": [
+        5.0,
+        510.0
+      ],
+      "estimated_accuracy": 0.9858044316724375
+    },
+    {
+      "conditions": [
+        {
+          "feature_index": 67,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 49,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "right"
+        }
+      ],
+      "class_index": 1,
+      "class_counts": [
+        1.0,
+        170.0
+      ],
+      "estimated_accuracy": 0.98494769864327
+    },
+    {
+      "conditions": [
+        {
+          "feature_index": 16,
+          "feature_type": "numeric",
+          "threshold": 2.5,
+          "branch": "right"
+        }
+      ],
+      "class_index": 1,
+      "class_counts": [
+        0.0,
+        86.0
+      ],
+      "estimated_accuracy": 0.9840095252215965
+    },
+    {
+      "conditions": [
+        {
+          "feature_index": 69,
+          "feature_type": "numeric",
+          "threshold": 0.45742345560619113,
+          "branch": "right"
+        }
+      ],
+      "class_index": 1,
+      "class_counts": [
+        0.0,
+        82.0
+      ],
+      "estimated_accuracy": 0.9832360761734876
+    },
+    {
+      "conditions": [
+        {
+          "feature_index": 66,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "right"
+        },
+        {
+          "feature_index": 63,
+          "feature_type": "numeric",
+          "threshold": 9003.0,
+          "branch": "left"
+        },
+        {
+          "feature_index": 64,
+          "feature_type": "numeric",
+          "threshold": 6660889.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 1,
+          "feature_type": "numeric",
+          "threshold": 7.5,
+          "branch": "left"
+        }
+      ],
+      "class_index": 1,
+      "class_counts": [
+        0.0,
+        80.0
+      ],
+      "estimated_accuracy": 0.9828205985452511
+    },
+    {
+      "conditions": [
+        {
+          "feature_index": 44,
+          "feature_type": "numeric",
+          "threshold": 2.5,
+          "branch": "right"
+        },
+        {
+          "feature_index": 9,
+          "feature_type": "numeric",
+          "threshold": 2.0,
+          "branch": "left"
+        }
+      ],
+      "class_index": 1,
+      "class_counts": [
+        4.0,
+        324.0
+      ],
+      "estimated_accuracy": 0.9812256753607478
+    },
+    {
+      "conditions": [
+        {
+          "feature_index": 66,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "right"
+        },
+        {
+          "feature_index": 63,
+          "feature_type": "numeric",
+          "threshold": 9003.0,
+          "branch": "left"
+        },
+        {
+          "feature_index": 50,
+          "feature_type": "numeric",
+          "threshold": 108.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 63,
+          "feature_type": "numeric",
+          "threshold": 8761.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 11,
+          "feature_type": "numeric",
+          "threshold": 2.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 43,
+          "feature_type": "numeric",
+          "threshold": 14.5,
+          "branch": "right"
+        }
+      ],
+      "class_index": 1,
+      "class_counts": [
+        16.0,
+        971.0
+      ],
+      "estimated_accuracy": 0.9802990837712641
+    },
+    {
+      "conditions": [
+        {
+          "feature_index": 66,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "right"
+        },
+        {
+          "feature_index": 50,
+          "feature_type": "numeric",
+          "threshold": 108.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 63,
+          "feature_type": "numeric",
+          "threshold": 8761.5,
+          "branch": "right"
+        },
+        {
+          "feature_index": 67,
+          "feature_type": "numeric",
+          "threshold": 5.0,
+          "branch": "right"
+        }
+      ],
+      "class_index": 0,
+      "class_counts": [
+        66.0,
+        0.0
+      ],
+      "estimated_accuracy": 0.9792145972460014
+    },
+    {
+      "conditions": [
+        {
+          "feature_index": 66,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "right"
+        },
+        {
+          "feature_index": 50,
+          "feature_type": "numeric",
+          "threshold": 108.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 63,
+          "feature_type": "numeric",
+          "threshold": 8761.5,
+          "branch": "right"
+        },
+        {
+          "feature_index": 37,
+          "feature_type": "numeric",
+          "threshold": 1.0,
+          "branch": "right"
+        }
+      ],
+      "class_index": 0,
+      "class_counts": [
+        64.0,
+        0.0
+      ],
+      "estimated_accuracy": 0.9785720620877001
+    },
+    {
+      "conditions": [
+        {
+          "feature_index": 16,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "right"
+        }
+      ],
+      "class_index": 1,
+      "class_counts": [
+        2.0,
+        149.0
+      ],
+      "estimated_accuracy": 0.9748489518650972
+    },
+    {
+      "conditions": [
+        {
+          "feature_index": 66,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 43,
+          "feature_type": "numeric",
+          "threshold": 38.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 16,
+          "feature_type": "numeric",
+          "threshold": 2.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 69,
+          "feature_type": "numeric",
+          "threshold": 0.45742345560619113,
+          "branch": "left"
+        },
+        {
+          "feature_index": 22,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 43,
+          "feature_type": "numeric",
+          "threshold": 1.5,
+          "branch": "right"
+        },
+        {
+          "feature_index": 4,
+          "feature_type": "numeric",
+          "threshold": 3.5,
+          "branch": "right"
+        }
+      ],
+      "class_index": 0,
+      "class_counts": [
+        381.0,
+        10.0
+      ],
+      "estimated_accuracy": 0.9670575495550333
+    },
+    {
+      "conditions": [
+        {
+          "feature_index": 66,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "right"
+        },
+        {
+          "feature_index": 63,
+          "feature_type": "numeric",
+          "threshold": 9003.0,
+          "branch": "left"
+        },
+        {
+          "feature_index": 69,
+          "feature_type": "numeric",
+          "threshold": 0.06575675658147578,
+          "branch": "left"
+        },
+        {
+          "feature_index": 1,
+          "feature_type": "numeric",
+          "threshold": 7.5,
+          "branch": "right"
+        },
+        {
+          "feature_index": 39,
+          "feature_type": "numeric",
+          "threshold": 14.5,
+          "branch": "right"
+        }
+      ],
+      "class_index": 1,
+      "class_counts": [
+        6.0,
+        227.0
+      ],
+      "estimated_accuracy": 0.9638554590558509
+    },
+    {
+      "conditions": [
+        {
+          "feature_index": 66,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "right"
+        },
+        {
+          "feature_index": 63,
+          "feature_type": "numeric",
+          "threshold": 9003.0,
+          "branch": "left"
+        },
+        {
+          "feature_index": 50,
+          "feature_type": "numeric",
+          "threshold": 108.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 64,
+          "feature_type": "numeric",
+          "threshold": 16.0,
+          "branch": "left"
+        },
+        {
+          "feature_index": 18,
+          "feature_type": "numeric",
+          "threshold": 5.0,
+          "branch": "left"
+        }
+      ],
+      "class_index": 1,
+      "class_counts": [
+        78.0,
+        2240.0
+      ],
+      "estimated_accuracy": 0.9635076780022543
+    },
+    {
+      "conditions": [
+        {
+          "feature_index": 50,
+          "feature_type": "numeric",
+          "threshold": 108.5,
+          "branch": "right"
+        },
+        {
+          "feature_index": 67,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "right"
+        },
+        {
+          "feature_index": 64,
+          "feature_type": "numeric",
+          "threshold": 6660889.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 69,
+          "feature_type": "numeric",
+          "threshold": 0.06575675658147578,
+          "branch": "left"
+        },
+        {
+          "feature_index": 1,
+          "feature_type": "numeric",
+          "threshold": 7.5,
+          "branch": "right"
+        },
+        {
+          "feature_index": 39,
+          "feature_type": "numeric",
+          "threshold": 14.5,
+          "branch": "left"
+        }
+      ],
+      "class_index": 0,
+      "class_counts": [
+        1521.0,
+        59.0
+      ],
+      "estimated_accuracy": 0.9589761212487257
+    },
+    {
+      "conditions": [
+        {
+          "feature_index": 66,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "right"
+        },
+        {
+          "feature_index": 63,
+          "feature_type": "numeric",
+          "threshold": 9003.0,
+          "branch": "left"
+        },
+        {
+          "feature_index": 50,
+          "feature_type": "numeric",
+          "threshold": 108.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 63,
+          "feature_type": "numeric",
+          "threshold": 8761.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 74,
+          "feature_type": "numeric",
+          "threshold": 0.701550743468386,
+          "branch": "right"
+        }
+      ],
+      "class_index": 1,
+      "class_counts": [
+        29.0,
+        770.0
+      ],
+      "estimated_accuracy": 0.9583093332876521
+    },
+    {
+      "conditions": [
+        {
+          "feature_index": 50,
+          "feature_type": "numeric",
+          "threshold": 108.5,
+          "branch": "right"
+        },
+        {
+          "feature_index": 74,
+          "feature_type": "numeric",
+          "threshold": 0.029282074865630735,
+          "branch": "left"
+        },
+        {
+          "feature_index": 74,
+          "feature_type": "numeric",
+          "threshold": 0.009810077864544872,
+          "branch": "right"
+        }
+      ],
+      "class_index": 0,
+      "class_counts": [
+        167.0,
+        5.0
+      ],
+      "estimated_accuracy": 0.9576682111260015
+    },
+    {
+      "conditions": [
+        {
+          "feature_index": 50,
+          "feature_type": "numeric",
+          "threshold": 108.5,
+          "branch": "right"
+        },
+        {
+          "feature_index": 67,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "right"
+        },
+        {
+          "feature_index": 64,
+          "feature_type": "numeric",
+          "threshold": 6660889.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 64,
+          "feature_type": "numeric",
+          "threshold": 7536.0,
+          "branch": "right"
+        }
+      ],
+      "class_index": 0,
+      "class_counts": [
+        811.0,
+        34.0
+      ],
+      "estimated_accuracy": 0.9543273799002151
+    },
+    {
+      "conditions": [
+        {
+          "feature_index": 66,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 43,
+          "feature_type": "numeric",
+          "threshold": 38.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 16,
+          "feature_type": "numeric",
+          "threshold": 2.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 69,
+          "feature_type": "numeric",
+          "threshold": 0.45742345560619113,
+          "branch": "left"
+        },
+        {
+          "feature_index": 19,
+          "feature_type": "numeric",
+          "threshold": 1.5,
+          "branch": "right"
+        }
+      ],
+      "class_index": 0,
+      "class_counts": [
+        1017.0,
+        44.0
+      ],
+      "estimated_accuracy": 0.9537075216040374
+    },
+    {
+      "conditions": [
+        {
+          "feature_index": 66,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "right"
+        },
+        {
+          "feature_index": 63,
+          "feature_type": "numeric",
+          "threshold": 9003.0,
+          "branch": "left"
+        },
+        {
+          "feature_index": 50,
+          "feature_type": "numeric",
+          "threshold": 108.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 63,
+          "feature_type": "numeric",
+          "threshold": 8761.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 11,
+          "feature_type": "numeric",
+          "threshold": 2.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 4,
+          "feature_type": "numeric",
+          "threshold": 3.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 50,
+          "feature_type": "numeric",
+          "threshold": 58.5,
+          "branch": "left"
+        }
+      ],
+      "class_index": 1,
+      "class_counts": [
+        173.0,
+        2938.0
+      ],
+      "estimated_accuracy": 0.9413896348910442
+    },
+    {
+      "conditions": [
+        {
+          "feature_index": 66,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "right"
+        },
+        {
+          "feature_index": 63,
+          "feature_type": "numeric",
+          "threshold": 9003.0,
+          "branch": "left"
+        },
+        {
+          "feature_index": 50,
+          "feature_type": "numeric",
+          "threshold": 108.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 63,
+          "feature_type": "numeric",
+          "threshold": 8761.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 43,
+          "feature_type": "numeric",
+          "threshold": 14.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 72,
+          "feature_type": "numeric",
+          "threshold": 3.613739332257185,
+          "branch": "left"
+        }
+      ],
+      "class_index": 1,
+      "class_counts": [
+        50.0,
+        859.0
+      ],
+      "estimated_accuracy": 0.9390941525532112
+    },
+    {
+      "conditions": [
+        {
+          "feature_index": 66,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 43,
+          "feature_type": "numeric",
+          "threshold": 38.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 16,
+          "feature_type": "numeric",
+          "threshold": 2.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 69,
+          "feature_type": "numeric",
+          "threshold": 0.45742345560619113,
+          "branch": "left"
+        },
+        {
+          "feature_index": 22,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 67,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "right"
+        },
+        {
+          "feature_index": 44,
+          "feature_type": "numeric",
+          "threshold": 2.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 16,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "left"
+        }
+      ],
+      "class_index": 0,
+      "class_counts": [
+        3170.0,
+        205.0
+      ],
+      "estimated_accuracy": 0.9362751876496094
+    },
+    {
+      "conditions": [
+        {
+          "feature_index": 66,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "right"
+        },
+        {
+          "feature_index": 74,
+          "feature_type": "numeric",
+          "threshold": 0.9696513558485611,
+          "branch": "right"
+        }
+      ],
+      "class_index": 1,
+      "class_counts": [
+        16.0,
+        277.0
+      ],
+      "estimated_accuracy": 0.9338954752254897
+    },
+    {
+      "conditions": [
+        {
+          "feature_index": 66,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 43,
+          "feature_type": "numeric",
+          "threshold": 38.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 16,
+          "feature_type": "numeric",
+          "threshold": 2.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 69,
+          "feature_type": "numeric",
+          "threshold": 0.45742345560619113,
+          "branch": "left"
+        },
+        {
+          "feature_index": 22,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 67,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "right"
+        }
+      ],
+      "class_index": 0,
+      "class_counts": [
+        3174.0,
+        222.0
+      ],
+      "estimated_accuracy": 0.931559245733412
+    },
+    {
+      "conditions": [
+        {
+          "feature_index": 66,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "right"
+        },
+        {
+          "feature_index": 63,
+          "feature_type": "numeric",
+          "threshold": 9003.0,
+          "branch": "left"
+        },
+        {
+          "feature_index": 50,
+          "feature_type": "numeric",
+          "threshold": 108.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 37,
+          "feature_type": "numeric",
+          "threshold": 1.0,
+          "branch": "left"
+        },
+        {
+          "feature_index": 67,
+          "feature_type": "numeric",
+          "threshold": 5.0,
+          "branch": "left"
+        }
+      ],
+      "class_index": 1,
+      "class_counts": [
+        62.0,
+        888.0
+      ],
+      "estimated_accuracy": 0.9285748291372249
+    },
+    {
+      "conditions": [
+        {
+          "feature_index": 66,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "right"
+        },
+        {
+          "feature_index": 63,
+          "feature_type": "numeric",
+          "threshold": 9003.0,
+          "branch": "left"
+        },
+        {
+          "feature_index": 50,
+          "feature_type": "numeric",
+          "threshold": 108.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 63,
+          "feature_type": "numeric",
+          "threshold": 8761.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 11,
+          "feature_type": "numeric",
+          "threshold": 2.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 4,
+          "feature_type": "numeric",
+          "threshold": 3.5,
+          "branch": "left"
+        }
+      ],
+      "class_index": 1,
+      "class_counts": [
+        262.0,
+        3160.0
+      ],
+      "estimated_accuracy": 0.9201653732226056
+    },
+    {
+      "conditions": [
+        {
+          "feature_index": 66,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 43,
+          "feature_type": "numeric",
+          "threshold": 38.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 16,
+          "feature_type": "numeric",
+          "threshold": 2.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 69,
+          "feature_type": "numeric",
+          "threshold": 0.45742345560619113,
+          "branch": "left"
+        },
+        {
+          "feature_index": 22,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 43,
+          "feature_type": "numeric",
+          "threshold": 1.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 49,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "left"
+        }
+      ],
+      "class_index": 0,
+      "class_counts": [
+        1479.0,
+        122.0
+      ],
+      "estimated_accuracy": 0.9188831221959252
+    },
+    {
+      "conditions": [
+        {
+          "feature_index": 66,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 43,
+          "feature_type": "numeric",
+          "threshold": 38.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 69,
+          "feature_type": "numeric",
+          "threshold": 0.45742345560619113,
+          "branch": "left"
+        },
+        {
+          "feature_index": 22,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "right"
+        },
+        {
+          "feature_index": 19,
+          "feature_type": "numeric",
+          "threshold": 1.5,
+          "branch": "left"
+        }
+      ],
+      "class_index": 1,
+      "class_counts": [
+        0.0,
+        16.0
+      ],
+      "estimated_accuracy": 0.9170040432046712
+    },
+    {
+      "conditions": [
+        {
+          "feature_index": 66,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 68,
+          "feature_type": "numeric",
+          "threshold": 0.026481177199091537,
+          "branch": "left"
+        }
+      ],
+      "class_index": 0,
+      "class_counts": [
+        2608.0,
+        232.0
+      ],
+      "estimated_accuracy": 0.9145965286660465
+    },
+    {
+      "conditions": [
+        {
+          "feature_index": 66,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "right"
+        },
+        {
+          "feature_index": 63,
+          "feature_type": "numeric",
+          "threshold": 9003.0,
+          "branch": "left"
+        },
+        {
+          "feature_index": 50,
+          "feature_type": "numeric",
+          "threshold": 108.5,
+          "branch": "right"
+        },
+        {
+          "feature_index": 64,
+          "feature_type": "numeric",
+          "threshold": 6660889.5,
+          "branch": "right"
+        }
+      ],
+      "class_index": 1,
+      "class_counts": [
+        0.0,
+        15.0
+      ],
+      "estimated_accuracy": 0.9117224885582168
+    },
+    {
+      "conditions": [
+        {
+          "feature_index": 66,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 76,
+          "feature_type": "numeric",
+          "threshold": 0.22277697090891002,
+          "branch": "right"
+        }
+      ],
+      "class_index": 0,
+      "class_counts": [
+        313.0,
+        30.0
+      ],
+      "estimated_accuracy": 0.900160823983396
+    },
+    {
+      "conditions": [
+        {
+          "feature_index": 11,
+          "feature_type": "numeric",
+          "threshold": 2.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 4,
+          "feature_type": "numeric",
+          "threshold": 3.5,
+          "branch": "right"
+        },
+        {
+          "feature_index": 43,
+          "feature_type": "numeric",
+          "threshold": 14.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 72,
+          "feature_type": "numeric",
+          "threshold": 3.613739332257185,
+          "branch": "right"
+        }
+      ],
+      "class_index": 0,
+      "class_counts": [
+        476.0,
+        60.0
+      ],
+      "estimated_accuracy": 0.8775776866200395
+    },
+    {
+      "conditions": [
+        {
+          "feature_index": 66,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "right"
+        },
+        {
+          "feature_index": 63,
+          "feature_type": "numeric",
+          "threshold": 9003.0,
+          "branch": "left"
+        },
+        {
+          "feature_index": 63,
+          "feature_type": "numeric",
+          "threshold": 8761.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 11,
+          "feature_type": "numeric",
+          "threshold": 2.5,
+          "branch": "right"
+        },
+        {
+          "feature_index": 64,
+          "feature_type": "numeric",
+          "threshold": 16.0,
+          "branch": "right"
+        },
+        {
+          "feature_index": 16,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 74,
+          "feature_type": "numeric",
+          "threshold": 0.701550743468386,
+          "branch": "left"
+        }
+      ],
+      "class_index": 0,
+      "class_counts": [
+        32.0,
+        4.0
+      ],
+      "estimated_accuracy": 0.8330799600644047
+    },
+    {
+      "conditions": [
+        {
+          "feature_index": 66,
+          "feature_type": "numeric",
+          "threshold": 0.5,
+          "branch": "right"
+        },
+        {
+          "feature_index": 63,
+          "feature_type": "numeric",
+          "threshold": 9003.0,
+          "branch": "left"
+        },
+        {
+          "feature_index": 50,
+          "feature_type": "numeric",
+          "threshold": 108.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 63,
+          "feature_type": "numeric",
+          "threshold": 8761.5,
+          "branch": "left"
+        },
+        {
+          "feature_index": 11,
+          "feature_type": "numeric",
+          "threshold": 2.5,
+          "branch": "right"
+        },
+        {
+          "feature_index": 18,
+          "feature_type": "numeric",
+          "threshold": 5.0,
+          "branch": "right"
+        }
+      ],
+      "class_index": 0,
+      "class_counts": [
+        5.0,
+        2.0
+      ],
+      "estimated_accuracy": 0.5154514404346123
+    }
+  ],
+  "root": {
+    "class_counts": [
+      3994.0,
+      4027.0
+    ],
+    "sample_count": 8021,
+    "weight_sum": 8021.0,
+    "entropy": 0.9999877899732457,
+    "feature_index": 66,
+    "feature_type": "numeric",
+    "threshold": 0.5,
+    "gain": 0.4097025075382571,
+    "gain_ratio": 0.41126039856838853,
+    "split_info": 0.9962119109071661,
+    "branch_probabilities": {
+      "left": 0.4637825707517766,
+      "right": 0.5362174292482235
+    },
+    "children": {
+      "left": {
+        "class_counts": [
+          3281.0,
+          439.0
+        ],
+        "sample_count": 3720,
+        "weight_sum": 3720.0,
+        "entropy": 0.5236156744671794,
+        "feature_index": 43,
+        "feature_type": "numeric",
+        "threshold": 38.5,
+        "gain": 0.03305512308128339,
+        "gain_ratio": 0.33801861498111263,
+        "split_info": 0.09779083641038645,
+        "branch_probabilities": {
+          "left": 0.9873655913978494,
+          "right": 0.012634408602150538
+        },
+        "children": {
+          "left": {
+            "class_counts": [
+              3278.0,
+              395.0
+            ],
+            "sample_count": 3673,
+            "weight_sum": 3673.0,
+            "entropy": 0.4924556095423056,
+            "feature_index": 16,
+            "feature_type": "numeric",
+            "threshold": 2.5,
+            "gain": 0.01235017117101822,
+            "gain_ratio": 0.34195700997155487,
+            "split_info": 0.0361161514777707,
+            "branch_probabilities": {
+              "left": 0.9961884018513477,
+              "right": 0.0038115981486523277
+            },
+            "children": {
+              "left": {
+                "class_counts": [
+                  3278.0,
+                  381.0
+                ],
+                "sample_count": 3659,
+                "weight_sum": 3659.0,
+                "entropy": 0.4819424091658209,
+                "feature_index": 69,
+                "feature_type": "numeric",
+                "threshold": 0.45742345560619113,
+                "gain": 0.008966149599428708,
+                "gain_ratio": 0.329520400243519,
+                "split_info": 0.027209695038008665,
+                "branch_probabilities": {
+                  "left": 0.9972670128450396,
+                  "right": 0.002732987154960372
+                },
+                "children": {
+                  "left": {
+                    "class_counts": [
+                      3278.0,
+                      371.0
+                    ],
+                    "sample_count": 3649,
+                    "weight_sum": 3649.0,
+                    "entropy": 0.4742724400530087,
+                    "feature_index": 22,
+                    "feature_type": "numeric",
+                    "threshold": 0.5,
+                    "gain": 0.010448201396381807,
+                    "gain_ratio": 0.2876918382723643,
+                    "split_info": 0.036317336839046026,
+                    "branch_probabilities": {
+                      "left": 0.996163332419841,
+                      "right": 0.0038366675801589476
+                    },
+                    "children": {
+                      "left": {
+                        "class_counts": [
+                          3277.0,
+                          358.0
+                        ],
+                        "sample_count": 3635,
+                        "weight_sum": 3635.0,
+                        "entropy": 0.4641808512476092,
+                        "feature_index": 67,
+                        "feature_type": "numeric",
+                        "threshold": 0.5,
+                        "gain": 0.0738391415268364,
+                        "gain_ratio": 0.21105450720393218,
+                        "split_info": 0.3498581598898955,
+                        "branch_probabilities": {
+                          "left": 0.06574965612104539,
+                          "right": 0.9342503438789546
+                        },
+                        "children": {
+                          "left": {
+                            "class_counts": [
+                              103.0,
+                              136.0
+                            ],
+                            "sample_count": 239,
+                            "weight_sum": 239.0,
+                            "entropy": 0.9862036250940638,
+                            "feature_index": 43,
+                            "feature_type": "numeric",
+                            "threshold": 1.5,
+                            "gain": 0.20146924111178832,
+                            "gain_ratio": 0.20894309897605104,
+                            "split_info": 0.9642301760580312,
+                            "branch_probabilities": {
+                              "left": 0.6108786610878661,
+                              "right": 0.3891213389121339
+                            },
+                            "children": {
+                              "left": {
+                                "class_counts": [
+                                  92.0,
+                                  54.0
+                                ],
+                                "sample_count": 146,
+                                "weight_sum": 146.0,
+                                "entropy": 0.9505668528932194,
+                                "feature_index": 49,
+                                "feature_type": "numeric",
+                                "threshold": 0.5,
+                                "gain": 0.0718036123283331,
+                                "gain_ratio": 0.2586554057481201,
+                                "split_info": 0.2776033700925462,
+                                "branch_probabilities": {
+                                  "left": 0.952054794520548,
+                                  "right": 0.04794520547945205
+                                },
+                                "children": {
+                                  "left": {
+                                    "class_counts": [
+                                      92.0,
+                                      47.0
+                                    ],
+                                    "sample_count": 139,
+                                    "weight_sum": 139.0,
+                                    "entropy": 0.9230175044782258,
+                                    "feature_index": null,
+                                    "feature_type": null,
+                                    "threshold": null,
+                                    "gain": 0.0,
+                                    "gain_ratio": 0.0,
+                                    "split_info": 0.0,
+                                    "branch_probabilities": {},
+                                    "children": {}
+                                  },
+                                  "right": {
+                                    "class_counts": [
+                                      0.0,
+                                      7.0
+                                    ],
+                                    "sample_count": 7,
+                                    "weight_sum": 7.0,
+                                    "entropy": -0.0,
+                                    "feature_index": null,
+                                    "feature_type": null,
+                                    "threshold": null,
+                                    "gain": 0.0,
+                                    "gain_ratio": 0.0,
+                                    "split_info": 0.0,
+                                    "branch_probabilities": {},
+                                    "children": {}
+                                  }
+                                }
+                              },
+                              "right": {
+                                "class_counts": [
+                                  11.0,
+                                  82.0
+                                ],
+                                "sample_count": 93,
+                                "weight_sum": 93.0,
+                                "entropy": 0.5243952392403632,
+                                "feature_index": 4,
+                                "feature_type": "numeric",
+                                "threshold": 3.5,
+                                "gain": 0.0632622064871799,
+                                "gain_ratio": 0.1495387863939655,
+                                "split_info": 0.42304881571335784,
+                                "branch_probabilities": {
+                                  "left": 0.9139784946236559,
+                                  "right": 0.08602150537634409
+                                },
+                                "children": {
+                                  "left": {
+                                    "class_counts": [
+                                      7.0,
+                                      78.0
+                                    ],
+                                    "sample_count": 85,
+                                    "weight_sum": 85.0,
+                                    "entropy": 0.41041614171818885,
+                                    "feature_index": null,
+                                    "feature_type": null,
+                                    "threshold": null,
+                                    "gain": 0.0,
+                                    "gain_ratio": 0.0,
+                                    "split_info": 0.0,
+                                    "branch_probabilities": {},
+                                    "children": {}
+                                  },
+                                  "right": {
+                                    "class_counts": [
+                                      4.0,
+                                      4.0
+                                    ],
+                                    "sample_count": 8,
+                                    "weight_sum": 8.0,
+                                    "entropy": 1.0,
+                                    "feature_index": null,
+                                    "feature_type": null,
+                                    "threshold": null,
+                                    "gain": 0.0,
+                                    "gain_ratio": 0.0,
+                                    "split_info": 0.0,
+                                    "branch_probabilities": {},
+                                    "children": {}
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "right": {
+                            "class_counts": [
+                              3174.0,
+                              222.0
+                            ],
+                            "sample_count": 3396,
+                            "weight_sum": 3396.0,
+                            "entropy": 0.3484067869368457,
+                            "feature_index": 44,
+                            "feature_type": "numeric",
+                            "threshold": 2.5,
+                            "gain": 0.010929590822988444,
+                            "gain_ratio": 0.2671557721299,
+                            "split_info": 0.04091092899042479,
+                            "branch_probabilities": {
+                              "left": 0.9955830388692579,
+                              "right": 0.00441696113074205
+                            },
+                            "children": {
+                              "left": {
+                                "class_counts": [
+                                  3171.0,
+                                  210.0
+                                ],
+                                "sample_count": 3381,
+                                "weight_sum": 3381.0,
+                                "entropy": 0.33577155769871303,
+                                "feature_index": 16,
+                                "feature_type": "numeric",
+                                "threshold": 0.5,
+                                "gain": 0.004825917848767847,
+                                "gain_ratio": 0.25704021057037296,
+                                "split_info": 0.01877495290740356,
+                                "branch_probabilities": {
+                                  "left": 0.9982253771073647,
+                                  "right": 0.001774622892635315
+                                },
+                                "children": {
+                                  "left": {
+                                    "class_counts": [
+                                      3170.0,
+                                      205.0
+                                    ],
+                                    "sample_count": 3375,
+                                    "weight_sum": 3375.0,
+                                    "entropy": 0.33037839223785903,
+                                    "feature_index": null,
+                                    "feature_type": null,
+                                    "threshold": null,
+                                    "gain": 0.0,
+                                    "gain_ratio": 0.0,
+                                    "split_info": 0.0,
+                                    "branch_probabilities": {},
+                                    "children": {}
+                                  },
+                                  "right": {
+                                    "class_counts": [
+                                      1.0,
+                                      5.0
+                                    ],
+                                    "sample_count": 6,
+                                    "weight_sum": 6.0,
+                                    "entropy": 0.6500224216483541,
+                                    "feature_index": null,
+                                    "feature_type": null,
+                                    "threshold": null,
+                                    "gain": 0.0,
+                                    "gain_ratio": 0.0,
+                                    "split_info": 0.0,
+                                    "branch_probabilities": {},
+                                    "children": {}
+                                  }
+                                }
+                              },
+                              "right": {
+                                "class_counts": [
+                                  3.0,
+                                  12.0
+                                ],
+                                "sample_count": 15,
+                                "weight_sum": 15.0,
+                                "entropy": 0.7219280948873623,
+                                "feature_index": 9,
+                                "feature_type": "numeric",
+                                "threshold": 2.0,
+                                "gain": 0.38285033974200744,
+                                "gain_ratio": 0.6758056754803173,
+                                "split_info": 0.5665095065529053,
+                                "branch_probabilities": {
+                                  "left": 0.8666666666666667,
+                                  "right": 0.13333333333333333
+                                },
+                                "children": {
+                                  "left": {
+                                    "class_counts": [
+                                      1.0,
+                                      12.0
+                                    ],
+                                    "sample_count": 13,
+                                    "weight_sum": 13.0,
+                                    "entropy": 0.39124356362925566,
+                                    "feature_index": null,
+                                    "feature_type": null,
+                                    "threshold": null,
+                                    "gain": 0.0,
+                                    "gain_ratio": 0.0,
+                                    "split_info": 0.0,
+                                    "branch_probabilities": {},
+                                    "children": {}
+                                  },
+                                  "right": {
+                                    "class_counts": [
+                                      2.0,
+                                      0.0
+                                    ],
+                                    "sample_count": 2,
+                                    "weight_sum": 2.0,
+                                    "entropy": -0.0,
+                                    "feature_index": null,
+                                    "feature_type": null,
+                                    "threshold": null,
+                                    "gain": 0.0,
+                                    "gain_ratio": 0.0,
+                                    "split_info": 0.0,
+                                    "branch_probabilities": {},
+                                    "children": {}
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "right": {
+                        "class_counts": [
+                          1.0,
+                          13.0
+                        ],
+                        "sample_count": 14,
+                        "weight_sum": 14.0,
+                        "entropy": 0.37123232664087563,
+                        "feature_index": 19,
+                        "feature_type": "numeric",
+                        "threshold": 1.5,
+                        "gain": 0.22837518378373278,
+                        "gain_ratio": 0.38598223891747935,
+                        "split_info": 0.5916727785823275,
+                        "branch_probabilities": {
+                          "left": 0.8571428571428571,
+                          "right": 0.14285714285714285
+                        },
+                        "children": {
+                          "left": {
+                            "class_counts": [
+                              0.0,
+                              12.0
+                            ],
+                            "sample_count": 12,
+                            "weight_sum": 12.0,
+                            "entropy": -0.0,
+                            "feature_index": null,
+                            "feature_type": null,
+                            "threshold": null,
+                            "gain": 0.0,
+                            "gain_ratio": 0.0,
+                            "split_info": 0.0,
+                            "branch_probabilities": {},
+                            "children": {}
+                          },
+                          "right": {
+                            "class_counts": [
+                              1.0,
+                              1.0
+                            ],
+                            "sample_count": 2,
+                            "weight_sum": 2.0,
+                            "entropy": 1.0,
+                            "feature_index": null,
+                            "feature_type": null,
+                            "threshold": null,
+                            "gain": 0.0,
+                            "gain_ratio": 0.0,
+                            "split_info": 0.0,
+                            "branch_probabilities": {},
+                            "children": {}
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "right": {
+                    "class_counts": [
+                      0.0,
+                      10.0
+                    ],
+                    "sample_count": 10,
+                    "weight_sum": 10.0,
+                    "entropy": -0.0,
+                    "feature_index": null,
+                    "feature_type": null,
+                    "threshold": null,
+                    "gain": 0.0,
+                    "gain_ratio": 0.0,
+                    "split_info": 0.0,
+                    "branch_probabilities": {},
+                    "children": {}
+                  }
+                }
+              },
+              "right": {
+                "class_counts": [
+                  0.0,
+                  14.0
+                ],
+                "sample_count": 14,
+                "weight_sum": 14.0,
+                "entropy": -0.0,
+                "feature_index": null,
+                "feature_type": null,
+                "threshold": null,
+                "gain": 0.0,
+                "gain_ratio": 0.0,
+                "split_info": 0.0,
+                "branch_probabilities": {},
+                "children": {}
+              }
+            }
+          },
+          "right": {
+            "class_counts": [
+              3.0,
+              44.0
+            ],
+            "sample_count": 47,
+            "weight_sum": 47.0,
+            "entropy": 0.3424637724817959,
+            "feature_index": 76,
+            "feature_type": "numeric",
+            "threshold": 0.22277697090891002,
+            "gain": 0.19526381259255576,
+            "gain_ratio": 0.7691232558512365,
+            "split_info": 0.25387844029816153,
+            "branch_probabilities": {
+              "left": 0.9574468085106383,
+              "right": 0.0425531914893617
+            },
+            "children": {
+              "left": {
+                "class_counts": [
+                  1.0,
+                  44.0
+                ],
+                "sample_count": 45,
+                "weight_sum": 45.0,
+                "entropy": 0.15374218032876188,
+                "feature_index": 68,
+                "feature_type": "numeric",
+                "threshold": 0.026481177199091537,
+                "gain": 0.10929773588431743,
+                "gain_ratio": 0.4166719824070528,
+                "split_info": 0.2623112196143366,
+                "branch_probabilities": {
+                  "left": 0.044444444444444446,
+                  "right": 0.9555555555555556
+                },
+                "children": {
+                  "left": {
+                    "class_counts": [
+                      1.0,
+                      1.0
+                    ],
+                    "sample_count": 2,
+                    "weight_sum": 2.0,
+                    "entropy": 1.0,
+                    "feature_index": null,
+                    "feature_type": null,
+                    "threshold": null,
+                    "gain": 0.0,
+                    "gain_ratio": 0.0,
+                    "split_info": 0.0,
+                    "branch_probabilities": {},
+                    "children": {}
+                  },
+                  "right": {
+                    "class_counts": [
+                      0.0,
+                      43.0
+                    ],
+                    "sample_count": 43,
+                    "weight_sum": 43.0,
+                    "entropy": -0.0,
+                    "feature_index": null,
+                    "feature_type": null,
+                    "threshold": null,
+                    "gain": 0.0,
+                    "gain_ratio": 0.0,
+                    "split_info": 0.0,
+                    "branch_probabilities": {},
+                    "children": {}
+                  }
+                }
+              },
+              "right": {
+                "class_counts": [
+                  2.0,
+                  0.0
+                ],
+                "sample_count": 2,
+                "weight_sum": 2.0,
+                "entropy": -0.0,
+                "feature_index": null,
+                "feature_type": null,
+                "threshold": null,
+                "gain": 0.0,
+                "gain_ratio": 0.0,
+                "split_info": 0.0,
+                "branch_probabilities": {},
+                "children": {}
+              }
+            }
+          }
+        }
+      },
+      "right": {
+        "class_counts": [
+          713.0,
+          3588.0
+        ],
+        "sample_count": 4301,
+        "weight_sum": 4301.0,
+        "entropy": 0.647948835478525,
+        "feature_index": 63,
+        "feature_type": "numeric",
+        "threshold": 9003.0,
+        "gain": 0.05916281464862139,
+        "gain_ratio": 0.36560492307617704,
+        "split_info": 0.16182171222102032,
+        "branch_probabilities": {
+          "left": 0.9762845849802372,
+          "right": 0.023715415019762844
+        },
+        "children": {
+          "left": {
+            "class_counts": [
+              613.0,
+              3586.0
+            ],
+            "sample_count": 4199,
+            "weight_sum": 4199.0,
+            "entropy": 0.5997063371483199,
+            "feature_index": 50,
+            "feature_type": "numeric",
+            "threshold": 108.5,
+            "gain": 0.0723405865053592,
+            "gain_ratio": 0.11930200040001032,
+            "split_info": 0.6063652433555753,
+            "branch_probabilities": {
+              "left": 0.9108061749571184,
+              "right": 0.08919382504288165
+            },
+            "children": {
+              "left": {
+                "class_counts": [
+                  401.21612349914255,
+                  3423.259005145795
+                ],
+                "sample_count": 3835,
+                "weight_sum": 3824.47512864494,
+                "entropy": 0.48436170958269226,
+                "feature_index": 63,
+                "feature_type": "numeric",
+                "threshold": 8761.5,
+                "gain": 0.010379530376035284,
+                "gain_ratio": 0.17175267489778956,
+                "split_info": 0.060433005670579326,
+                "branch_probabilities": {
+                  "left": 0.9929635295642533,
+                  "right": 0.007036470435746299
+                },
+                "children": {
+                  "left": {
+                    "class_counts": [
+                      382.30531732418547,
+                      3415.259005145795
+                    ],
+                    "sample_count": 3808,
+                    "weight_sum": 3797.564322469983,
+                    "entropy": 0.47111961023019994,
+                    "feature_index": 11,
+                    "feature_type": "numeric",
+                    "threshold": 2.5,
+                    "gain": 0.012369083795293943,
+                    "gain_ratio": 0.09458988130821316,
+                    "split_info": 0.13076540137512516,
+                    "branch_probabilities": {
+                      "left": 0.981877433400482,
+                      "right": 0.018122566599517626
+                    },
+                    "children": {
+                      "left": {
+                        "class_counts": [
+                          349.4837049742712,
+                          3379.259005145795
+                        ],
+                        "sample_count": 3739,
+                        "weight_sum": 3728.7427101200683,
+                        "entropy": 0.44878906169552957,
+                        "feature_index": 4,
+                        "feature_type": "numeric",
+                        "threshold": 3.5,
+                        "gain": 0.02144418889393601,
+                        "gain_ratio": 0.06853978918340338,
+                        "split_info": 0.31287211631997014,
+                        "branch_probabilities": {
+                          "left": 0.9436278467258881,
+                          "right": 0.05637215327411135
+                        },
+                        "children": {
+                          "left": {
+                            "class_counts": [
+                              276.5728987993139,
+                              3241.9725557461384
+                            ],
+                            "sample_count": 3528,
+                            "weight_sum": 3518.545454545454,
+                            "entropy": 0.3972422577486091,
+                            "feature_index": 67,
+                            "feature_type": "numeric",
+                            "threshold": 0.5,
+                            "gain": 0.05619191615502134,
+                            "gain_ratio": 0.05632857914443129,
+                            "split_info": 0.9975738250194535,
+                            "branch_probabilities": {
+                              "left": 0.47101074824307543,
+                              "right": 0.528989251756924
+                            },
+                            "children": {
+                              "left": {
+                                "class_counts": [
+                                  11.910806174957118,
+                                  1645.3619210977693
+                                ],
+                                "sample_count": 1662,
+                                "weight_sum": 1657.2727272727273,
+                                "entropy": 0.06150552050215492,
+                                "feature_index": 75,
+                                "feature_type": "numeric",
+                                "threshold": 1.0163151783410553,
+                                "gain": 0.0017619516397512703,
+                                "gain_ratio": 0.05161401152207571,
+                                "split_info": 0.03413707998646201,
+                                "branch_probabilities": {
+                                  "left": 0.9964334137177984,
+                                  "right": 0.003566586282201224
+                                },
+                                "children": {
+                                  "left": {
+                                    "class_counts": [
+                                      11.0,
+                                      1640.3619210977693
+                                    ],
+                                    "sample_count": 1656,
+                                    "weight_sum": 1651.3619210977702,
+                                    "entropy": 0.0577382646369001,
+                                    "feature_index": null,
+                                    "feature_type": null,
+                                    "threshold": null,
+                                    "gain": 0.0,
+                                    "gain_ratio": 0.0,
+                                    "split_info": 0.0,
+                                    "branch_probabilities": {},
+                                    "children": {}
+                                  },
+                                  "right": {
+                                    "class_counts": [
+                                      0.9108061749571184,
+                                      5.0
+                                    ],
+                                    "sample_count": 6,
+                                    "weight_sum": 5.910806174957118,
+                                    "entropy": 0.6199857659831856,
+                                    "feature_index": null,
+                                    "feature_type": null,
+                                    "threshold": null,
+                                    "gain": 0.0,
+                                    "gain_ratio": 0.0,
+                                    "split_info": 0.0,
+                                    "branch_probabilities": {},
+                                    "children": {}
+                                  }
+                                }
+                              },
+                              "right": {
+                                "class_counts": [
+                                  264.6620926243568,
+                                  1596.61063464837
+                                ],
+                                "sample_count": 1866,
+                                "weight_sum": 1861.272727272727,
+                                "entropy": 0.5899563730723816,
+                                "feature_index": 50,
+                                "feature_type": "numeric",
+                                "threshold": 58.5,
+                                "gain": 0.05327628742995606,
+                                "gain_ratio": 0.08259241007939168,
+                                "split_info": 0.64505064543757,
+                                "branch_probabilities": {
+                                  "left": 0.8952013237727523,
+                                  "right": 0.10479867622724766
+                                },
+                                "children": {
+                                  "left": {
+                                    "class_counts": [
+                                      175.2303234028301,
+                                      1490.983485953836
+                                    ],
+                                    "sample_count": 1676,
+                                    "weight_sum": 1666.2138093566664,
+                                    "entropy": 0.4851630935675552,
+                                    "feature_index": null,
+                                    "feature_type": null,
+                                    "threshold": null,
+                                    "gain": 0.0,
+                                    "gain_ratio": 0.0,
+                                    "split_info": 0.0,
+                                    "branch_probabilities": {},
+                                    "children": {}
+                                  },
+                                  "right": {
+                                    "class_counts": [
+                                      89.43176922152661,
+                                      105.62714869453406
+                                    ],
+                                    "sample_count": 243,
+                                    "weight_sum": 195.05891791606075,
+                                    "entropy": 0.9950215373595457,
+                                    "feature_index": null,
+                                    "feature_type": null,
+                                    "threshold": null,
+                                    "gain": 0.0,
+                                    "gain_ratio": 0.0,
+                                    "split_info": 0.0,
+                                    "branch_probabilities": {},
+                                    "children": {}
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "right": {
+                            "class_counts": [
+                              72.91080617495712,
+                              137.28644939965693
+                            ],
+                            "sample_count": 211,
+                            "weight_sum": 210.19725557461405,
+                            "entropy": 0.9312402213638993,
+                            "feature_index": 43,
+                            "feature_type": "numeric",
+                            "threshold": 14.5,
+                            "gain": 0.2546229899827988,
+                            "gain_ratio": 0.28051421215305683,
+                            "split_info": 0.9077008541865572,
+                            "branch_probabilities": {
+                              "left": 0.6769186829328001,
+                              "right": 0.3230813170671997
+                            },
+                            "children": {
+                              "left": {
+                                "class_counts": [
+                                  72.91080617495712,
+                                  69.37564322469983
+                                ],
+                                "sample_count": 143,
+                                "weight_sum": 142.28644939965693,
+                                "entropy": 0.9995546709533951,
+                                "feature_index": 72,
+                                "feature_type": "numeric",
+                                "threshold": 3.613739332257185,
+                                "gain": 0.14188448494184336,
+                                "gain_ratio": 0.2623872289986576,
+                                "split_info": 0.5407446295435715,
+                                "branch_probabilities": {
+                                  "left": 0.12399792653671357,
+                                  "right": 0.8760020734632865
+                                },
+                                "children": {
+                                  "left": {
+                                    "class_counts": [
+                                      0.0,
+                                      17.643224699828476
+                                    ],
+                                    "sample_count": 18,
+                                    "weight_sum": 17.643224699828476,
+                                    "entropy": -0.0,
+                                    "feature_index": null,
+                                    "feature_type": null,
+                                    "threshold": null,
+                                    "gain": 0.0,
+                                    "gain_ratio": 0.0,
+                                    "split_info": 0.0,
+                                    "branch_probabilities": {},
+                                    "children": {}
+                                  },
+                                  "right": {
+                                    "class_counts": [
+                                      72.91080617495712,
+                                      51.73241852487135
+                                    ],
+                                    "sample_count": 125,
+                                    "weight_sum": 124.64322469982847,
+                                    "entropy": 0.9790732373734468,
+                                    "feature_index": null,
+                                    "feature_type": null,
+                                    "threshold": null,
+                                    "gain": 0.0,
+                                    "gain_ratio": 0.0,
+                                    "split_info": 0.0,
+                                    "branch_probabilities": {},
+                                    "children": {}
+                                  }
+                                }
+                              },
+                              "right": {
+                                "class_counts": [
+                                  0.0,
+                                  67.91080617495712
+                                ],
+                                "sample_count": 68,
+                                "weight_sum": 67.91080617495712,
+                                "entropy": -0.0,
+                                "feature_index": null,
+                                "feature_type": null,
+                                "threshold": null,
+                                "gain": 0.0,
+                                "gain_ratio": 0.0,
+                                "split_info": 0.0,
+                                "branch_probabilities": {},
+                                "children": {}
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "right": {
+                        "class_counts": [
+                          32.82161234991423,
+                          36.0
+                        ],
+                        "sample_count": 69,
+                        "weight_sum": 68.82161234991423,
+                        "entropy": 0.9984609133438408,
+                        "feature_index": 64,
+                        "feature_type": "numeric",
+                        "threshold": 16.0,
+                        "gain": 0.31818532306040326,
+                        "gain_ratio": 0.33266803250020344,
+                        "split_info": 0.9564649800254212,
+                        "branch_probabilities": {
+                          "left": 0.37778830097450344,
+                          "right": 0.6222116990254967
+                        },
+                        "children": {
+                          "left": {
+                            "class_counts": [
+                              2.0,
+                              24.0
+                            ],
+                            "sample_count": 26,
+                            "weight_sum": 26.0,
+                            "entropy": 0.39124356362925566,
+                            "feature_index": 18,
+                            "feature_type": "numeric",
+                            "threshold": 5.0,
+                            "gain": 0.2852863520075838,
+                            "gain_ratio": 0.5529373961067388,
+                            "split_info": 0.5159469300074474,
+                            "branch_probabilities": {
+                              "left": 0.8846153846153846,
+                              "right": 0.11538461538461539
+                            },
+                            "children": {
+                              "left": {
+                                "class_counts": [
+                                  0.0,
+                                  23.0
+                                ],
+                                "sample_count": 23,
+                                "weight_sum": 23.0,
+                                "entropy": -0.0,
+                                "feature_index": null,
+                                "feature_type": null,
+                                "threshold": null,
+                                "gain": 0.0,
+                                "gain_ratio": 0.0,
+                                "split_info": 0.0,
+                                "branch_probabilities": {},
+                                "children": {}
+                              },
+                              "right": {
+                                "class_counts": [
+                                  2.0,
+                                  1.0
+                                ],
+                                "sample_count": 3,
+                                "weight_sum": 3.0,
+                                "entropy": 0.9182958340544896,
+                                "feature_index": null,
+                                "feature_type": null,
+                                "threshold": null,
+                                "gain": 0.0,
+                                "gain_ratio": 0.0,
+                                "split_info": 0.0,
+                                "branch_probabilities": {},
+                                "children": {}
+                              }
+                            }
+                          },
+                          "right": {
+                            "class_counts": [
+                              30.821612349914236,
+                              12.0
+                            ],
+                            "sample_count": 43,
+                            "weight_sum": 42.82161234991423,
+                            "entropy": 0.855767176905672,
+                            "feature_index": 16,
+                            "feature_type": "numeric",
+                            "threshold": 0.5,
+                            "gain": 0.19041704438114504,
+                            "gain_ratio": 0.42527230481520456,
+                            "split_info": 0.4477532212305426,
+                            "branch_probabilities": {
+                              "left": 0.9065892249148808,
+                              "right": 0.09341077508511918
+                            },
+                            "children": {
+                              "left": {
+                                "class_counts": [
+                                  30.821612349914236,
+                                  8.0
+                                ],
+                                "sample_count": 39,
+                                "weight_sum": 38.82161234991423,
+                                "entropy": 0.7339047434487171,
+                                "feature_index": 74,
+                                "feature_type": "numeric",
+                                "threshold": 0.701550743468386,
+                                "gain": 0.27247358056923704,
+                                "gain_ratio": 0.5693799825222672,
+                                "split_info": 0.47854436217132235,
+                                "branch_probabilities": {
+                                  "left": 0.8969646091989573,
+                                  "right": 0.10303539080104274
+                                },
+                                "children": {
+                                  "left": {
+                                    "class_counts": [
+                                      30.821612349914236,
+                                      4.0
+                                    ],
+                                    "sample_count": 35,
+                                    "weight_sum": 34.82161234991423,
+                                    "entropy": 0.5144363090217858,
+                                    "feature_index": null,
+                                    "feature_type": null,
+                                    "threshold": null,
+                                    "gain": 0.0,
+                                    "gain_ratio": 0.0,
+                                    "split_info": 0.0,
+                                    "branch_probabilities": {},
+                                    "children": {}
+                                  },
+                                  "right": {
+                                    "class_counts": [
+                                      0.0,
+                                      4.0
+                                    ],
+                                    "sample_count": 4,
+                                    "weight_sum": 4.0,
+                                    "entropy": -0.0,
+                                    "feature_index": null,
+                                    "feature_type": null,
+                                    "threshold": null,
+                                    "gain": 0.0,
+                                    "gain_ratio": 0.0,
+                                    "split_info": 0.0,
+                                    "branch_probabilities": {},
+                                    "children": {}
+                                  }
+                                }
+                              },
+                              "right": {
+                                "class_counts": [
+                                  0.0,
+                                  4.0
+                                ],
+                                "sample_count": 4,
+                                "weight_sum": 4.0,
+                                "entropy": -0.0,
+                                "feature_index": null,
+                                "feature_type": null,
+                                "threshold": null,
+                                "gain": 0.0,
+                                "gain_ratio": 0.0,
+                                "split_info": 0.0,
+                                "branch_probabilities": {},
+                                "children": {}
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "right": {
+                    "class_counts": [
+                      18.910806174957116,
+                      8.0
+                    ],
+                    "sample_count": 27,
+                    "weight_sum": 26.910806174957116,
+                    "entropy": 0.877938483782922,
+                    "feature_index": 37,
+                    "feature_type": "numeric",
+                    "threshold": 1.0,
+                    "gain": 0.6096714946062173,
+                    "gain_ratio": 0.6404844774768889,
+                    "split_info": 0.9518911324876199,
+                    "branch_probabilities": {
+                      "left": 0.37159793485881826,
+                      "right": 0.6284020651411817
+                    },
+                    "children": {
+                      "left": {
+                        "class_counts": [
+                          2.0,
+                          8.0
+                        ],
+                        "sample_count": 10,
+                        "weight_sum": 10.0,
+                        "entropy": 0.7219280948873623,
+                        "feature_index": 67,
+                        "feature_type": "numeric",
+                        "threshold": 5.0,
+                        "gain": 0.7219280948873623,
+                        "gain_ratio": 1.0,
+                        "split_info": 0.7219280948873623,
+                        "branch_probabilities": {
+                          "left": 0.8,
+                          "right": 0.2
+                        },
+                        "children": {
+                          "left": {
+                            "class_counts": [
+                              0.0,
+                              8.0
+                            ],
+                            "sample_count": 8,
+                            "weight_sum": 8.0,
+                            "entropy": -0.0,
+                            "feature_index": null,
+                            "feature_type": null,
+                            "threshold": null,
+                            "gain": 0.0,
+                            "gain_ratio": 0.0,
+                            "split_info": 0.0,
+                            "branch_probabilities": {},
+                            "children": {}
+                          },
+                          "right": {
+                            "class_counts": [
+                              2.0,
+                              0.0
+                            ],
+                            "sample_count": 2,
+                            "weight_sum": 2.0,
+                            "entropy": -0.0,
+                            "feature_index": null,
+                            "feature_type": null,
+                            "threshold": null,
+                            "gain": 0.0,
+                            "gain_ratio": 0.0,
+                            "split_info": 0.0,
+                            "branch_probabilities": {},
+                            "children": {}
+                          }
+                        }
+                      },
+                      "right": {
+                        "class_counts": [
+                          16.910806174957116,
+                          0.0
+                        ],
+                        "sample_count": 17,
+                        "weight_sum": 16.910806174957116,
+                        "entropy": -0.0,
+                        "feature_index": null,
+                        "feature_type": null,
+                        "threshold": null,
+                        "gain": 0.0,
+                        "gain_ratio": 0.0,
+                        "split_info": 0.0,
+                        "branch_probabilities": {},
+                        "children": {}
+                      }
+                    }
+                  }
+                }
+              },
+              "right": {
+                "class_counts": [
+                  211.78387650085767,
+                  162.74099485420257
+                ],
+                "sample_count": 482,
+                "weight_sum": 374.5248713550601,
+                "entropy": 0.9875953897727142,
+                "feature_index": 67,
+                "feature_type": "numeric",
+                "threshold": 0.5,
+                "gain": 0.2602470825159086,
+                "gain_ratio": 0.352359874142717,
+                "split_info": 0.7385831975025062,
+                "branch_probabilities": {
+                  "left": 0.20848828475644396,
+                  "right": 0.7915117152435563
+                },
+                "children": {
+                  "left": {
+                    "class_counts": [
+                      2.089193825042882,
+                      75.99485420240141
+                    ],
+                    "sample_count": 130,
+                    "weight_sum": 78.08404802744427,
+                    "entropy": 0.17785133112803625,
+                    "feature_index": 75,
+                    "feature_type": "numeric",
+                    "threshold": 0.6634178489641357,
+                    "gain": 0.05051894803081551,
+                    "gain_ratio": 0.26651232850078765,
+                    "split_info": 0.18955576394908202,
+                    "branch_probabilities": {
+                      "left": 0.9709597346396328,
+                      "right": 0.02904026536036734
+                    },
+                    "children": {
+                      "left": {
+                        "class_counts": [
+                          1.0,
+                          74.81646655231565
+                        ],
+                        "sample_count": 125,
+                        "weight_sum": 75.81646655231563,
+                        "entropy": 0.10126530825984574,
+                        "feature_index": 74,
+                        "feature_type": "numeric",
+                        "threshold": 0.029282074865630735,
+                        "gain": 0.051652519602807874,
+                        "gain_ratio": 0.13765921122482588,
+                        "split_info": 0.37522022059569016,
+                        "branch_probabilities": {
+                          "left": 0.072509671726884,
+                          "right": 0.9274903282731161
+                        },
+                        "children": {
+                          "left": {
+                            "class_counts": [
+                              1.0,
+                              4.497427101200689
+                            ],
+                            "sample_count": 31,
+                            "weight_sum": 5.497427101200687,
+                            "entropy": 0.6842230488080283,
+                            "feature_index": 74,
+                            "feature_type": "numeric",
+                            "threshold": 0.009810077864544872,
+                            "gain": 0.320416496545938,
+                            "gain_ratio": 0.3387791328780021,
+                            "split_info": 0.9457976169427276,
+                            "branch_probabilities": {
+                              "left": 0.6361934477379095,
+                              "right": 0.3638065522620904
+                            },
+                            "children": {
+                              "left": {
+                                "class_counts": [
+                                  0.0,
+                                  3.497427101200689
+                                ],
+                                "sample_count": 29,
+                                "weight_sum": 3.497427101200687,
+                                "entropy": -0.0,
+                                "feature_index": null,
+                                "feature_type": null,
+                                "threshold": null,
+                                "gain": 0.0,
+                                "gain_ratio": 0.0,
+                                "split_info": 0.0,
+                                "branch_probabilities": {},
+                                "children": {}
+                              },
+                              "right": {
+                                "class_counts": [
+                                  1.0,
+                                  1.0
+                                ],
+                                "sample_count": 2,
+                                "weight_sum": 2.0,
+                                "entropy": 1.0,
+                                "feature_index": null,
+                                "feature_type": null,
+                                "threshold": null,
+                                "gain": 0.0,
+                                "gain_ratio": 0.0,
+                                "split_info": 0.0,
+                                "branch_probabilities": {},
+                                "children": {}
+                              }
+                            }
+                          },
+                          "right": {
+                            "class_counts": [
+                              0.0,
+                              70.31903945111493
+                            ],
+                            "sample_count": 94,
+                            "weight_sum": 70.31903945111495,
+                            "entropy": -0.0,
+                            "feature_index": null,
+                            "feature_type": null,
+                            "threshold": null,
+                            "gain": 0.0,
+                            "gain_ratio": 0.0,
+                            "split_info": 0.0,
+                            "branch_probabilities": {},
+                            "children": {}
+                          }
+                        }
+                      },
+                      "right": {
+                        "class_counts": [
+                          1.0891938250428816,
+                          1.1783876500857633
+                        ],
+                        "sample_count": 5,
+                        "weight_sum": 2.2675814751286447,
+                        "entropy": 0.9988836500312657,
+                        "feature_index": null,
+                        "feature_type": null,
+                        "threshold": null,
+                        "gain": 0.0,
+                        "gain_ratio": 0.0,
+                        "split_info": 0.0,
+                        "branch_probabilities": {},
+                        "children": {}
+                      }
+                    }
+                  },
+                  "right": {
+                    "class_counts": [
+                      209.6946826758148,
+                      86.74614065180107
+                    ],
+                    "sample_count": 352,
+                    "weight_sum": 296.4408233276158,
+                    "entropy": 0.8720886564210464,
+                    "feature_index": 64,
+                    "feature_type": "numeric",
+                    "threshold": 6660889.5,
+                    "gain": 0.08003212275130422,
+                    "gain_ratio": 0.3035086788990793,
+                    "split_info": 0.2636897338211405,
+                    "branch_probabilities": {
+                      "left": 0.9552437436713439,
+                      "right": 0.04475625632865617
+                    },
+                    "children": {
+                      "left": {
+                        "class_counts": [
+                          209.6054888507719,
+                          73.56775300171529
+                        ],
+                        "sample_count": 336,
+                        "weight_sum": 283.17324185248714,
+                        "entropy": 0.8264409245881424,
+                        "feature_index": 69,
+                        "feature_type": "numeric",
+                        "threshold": 0.06575675658147578,
+                        "gain": 0.12107696685635572,
+                        "gain_ratio": 0.3023408386340499,
+                        "split_info": 0.4004651419350793,
+                        "branch_probabilities": {
+                          "left": 0.9204857956266281,
+                          "right": 0.07951420437337221
+                        },
+                        "children": {
+                          "left": {
+                            "class_counts": [
+                              207.6054888507719,
+                              53.051457975986295
+                            ],
+                            "sample_count": 298,
+                            "weight_sum": 260.65694682675814,
+                            "entropy": 0.7289317807466553,
+                            "feature_index": 1,
+                            "feature_type": "numeric",
+                            "threshold": 7.5,
+                            "gain": 0.04513575800036862,
+                            "gain_ratio": 0.32988077730946763,
+                            "split_info": 0.13682445630357504,
+                            "branch_probabilities": {
+                              "left": 0.01918230095483769,
+                              "right": 0.9808176990451625
+                            },
+                            "children": {
+                              "left": {
+                                "class_counts": [
+                                  0.0,
+                                  5.0
+                                ],
+                                "sample_count": 5,
+                                "weight_sum": 5.0,
+                                "entropy": -0.0,
+                                "feature_index": null,
+                                "feature_type": null,
+                                "threshold": null,
+                                "gain": 0.0,
+                                "gain_ratio": 0.0,
+                                "split_info": 0.0,
+                                "branch_probabilities": {},
+                                "children": {}
+                              },
+                              "right": {
+                                "class_counts": [
+                                  207.6054888507719,
+                                  48.05145797598628
+                                ],
+                                "sample_count": 293,
+                                "weight_sum": 255.65694682675817,
+                                "entropy": 0.6971693347417874,
+                                "feature_index": 39,
+                                "feature_type": "numeric",
+                                "threshold": 14.5,
+                                "gain": 0.04027634448409934,
+                                "gain_ratio": 0.3345565742139385,
+                                "split_info": 0.12038724565114622,
+                                "branch_probabilities": {
+                                  "left": 0.983656271805056,
+                                  "right": 0.016343728194943924
+                                },
+                                "children": {
+                                  "left": {
+                                    "class_counts": [
+                                      207.6054888507719,
+                                      43.873070325900514
+                                    ],
+                                    "sample_count": 287,
+                                    "weight_sum": 251.4785591766724,
+                                    "entropy": 0.6678074537686405,
+                                    "feature_index": null,
+                                    "feature_type": null,
+                                    "threshold": null,
+                                    "gain": 0.0,
+                                    "gain_ratio": 0.0,
+                                    "split_info": 0.0,
+                                    "branch_probabilities": {},
+                                    "children": {}
+                                  },
+                                  "right": {
+                                    "class_counts": [
+                                      0.0,
+                                      4.178387650085764
+                                    ],
+                                    "sample_count": 6,
+                                    "weight_sum": 4.178387650085764,
+                                    "entropy": -0.0,
+                                    "feature_index": null,
+                                    "feature_type": null,
+                                    "threshold": null,
+                                    "gain": 0.0,
+                                    "gain_ratio": 0.0,
+                                    "split_info": 0.0,
+                                    "branch_probabilities": {},
+                                    "children": {}
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "right": {
+                            "class_counts": [
+                              2.0,
+                              20.516295025728983
+                            ],
+                            "sample_count": 38,
+                            "weight_sum": 22.516295025728986,
+                            "entropy": 0.4325341345575277,
+                            "feature_index": 64,
+                            "feature_type": "numeric",
+                            "threshold": 7536.0,
+                            "gain": 0.3798038627041818,
+                            "gain_ratio": 0.8059714674881021,
+                            "split_info": 0.4712373551980468,
+                            "branch_probabilities": {
+                              "left": 0.8992915365277674,
+                              "right": 0.10070846347223261
+                            },
+                            "children": {
+                              "left": {
+                                "class_counts": [
+                                  0.0,
+                                  20.248713550600343
+                                ],
+                                "sample_count": 33,
+                                "weight_sum": 20.248713550600343,
+                                "entropy": -0.0,
+                                "feature_index": null,
+                                "feature_type": null,
+                                "threshold": null,
+                                "gain": 0.0,
+                                "gain_ratio": 0.0,
+                                "split_info": 0.0,
+                                "branch_probabilities": {},
+                                "children": {}
+                              },
+                              "right": {
+                                "class_counts": [
+                                  2.0,
+                                  0.26758147512864494
+                                ],
+                                "sample_count": 5,
+                                "weight_sum": 2.2675814751286447,
+                                "entropy": 0.5235932516027828,
+                                "feature_index": null,
+                                "feature_type": null,
+                                "threshold": null,
+                                "gain": 0.0,
+                                "gain_ratio": 0.0,
+                                "split_info": 0.0,
+                                "branch_probabilities": {},
+                                "children": {}
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "right": {
+                        "class_counts": [
+                          0.08919382504288165,
+                          13.178387650085764
+                        ],
+                        "sample_count": 16,
+                        "weight_sum": 13.267581475128646,
+                        "entropy": 0.05818205445594167,
+                        "feature_index": 9,
+                        "feature_type": "numeric",
+                        "threshold": 1.0,
+                        "gain": 0.018106024680272982,
+                        "gain_ratio": 0.02882147572313506,
+                        "split_info": 0.6282129636318114,
+                        "branch_probabilities": {
+                          "left": 0.8425339366515837,
+                          "right": 0.15746606334841629
+                        },
+                        "children": {
+                          "left": {
+                            "class_counts": [
+                              0.0,
+                              11.178387650085764
+                            ],
+                            "sample_count": 13,
+                            "weight_sum": 11.178387650085764,
+                            "entropy": -0.0,
+                            "feature_index": null,
+                            "feature_type": null,
+                            "threshold": null,
+                            "gain": 0.0,
+                            "gain_ratio": 0.0,
+                            "split_info": 0.0,
+                            "branch_probabilities": {},
+                            "children": {}
+                          },
+                          "right": {
+                            "class_counts": [
+                              0.08919382504288165,
+                              2.0
+                            ],
+                            "sample_count": 3,
+                            "weight_sum": 2.089193825042882,
+                            "entropy": 0.25450582127651666,
+                            "feature_index": null,
+                            "feature_type": null,
+                            "threshold": null,
+                            "gain": 0.0,
+                            "gain_ratio": 0.0,
+                            "split_info": 0.0,
+                            "branch_probabilities": {},
+                            "children": {}
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "right": {
+            "class_counts": [
+              100.0,
+              2.0
+            ],
+            "sample_count": 102,
+            "weight_sum": 102.0,
+            "entropy": 0.13923299905509887,
+            "feature_index": 74,
+            "feature_type": "numeric",
+            "threshold": 0.9696513558485611,
+            "gain": 0.13923299905509887,
+            "gain_ratio": 1.0,
+            "split_info": 0.13923299905509887,
+            "branch_probabilities": {
+              "left": 0.9803921568627451,
+              "right": 0.0196078431372549
+            },
+            "children": {
+              "left": {
+                "class_counts": [
+                  100.0,
+                  0.0
+                ],
+                "sample_count": 100,
+                "weight_sum": 100.0,
+                "entropy": -0.0,
+                "feature_index": null,
+                "feature_type": null,
+                "threshold": null,
+                "gain": 0.0,
+                "gain_ratio": 0.0,
+                "split_info": 0.0,
+                "branch_probabilities": {},
+                "children": {}
+              },
+              "right": {
+                "class_counts": [
+                  0.0,
+                  2.0
+                ],
+                "sample_count": 2,
+                "weight_sum": 2.0,
+                "entropy": -0.0,
+                "feature_index": null,
+                "feature_type": null,
+                "threshold": null,
+                "gain": 0.0,
+                "gain_ratio": 0.0,
+                "split_info": 0.0,
+                "branch_probabilities": {},
+                "children": {}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
