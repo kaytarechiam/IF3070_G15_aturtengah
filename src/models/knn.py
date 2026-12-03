@@ -1,6 +1,5 @@
 import numpy as np
 
-
 class KNN:
     """KNN dengan Minkowski dan voting berbobot jarak. alpha=0: KNN dasar."""
     def __init__(self, k=3, p=2, alpha=0):
@@ -51,13 +50,9 @@ class KNN:
             return np.argsort(d, kind='stable')
         candidates = np.argpartition(d, k - 1)[:k]
         cutoff = d[candidates].max()
-        # argpartition tidak menjamin urutan pada jarak yang sama.
-        # Ambil seluruh kandidat di bawah batas, lalu isi sisanya dengan
-        # indeks training terkecil yang tepat sama dengan jarak batas.
         closer = candidates[d[candidates] < cutoff]
         tied = np.flatnonzero(d == cutoff)[:k - len(closer)]
         idx = np.concatenate((closer, tied))
-        # Urutkan hanya k tetangga; jarak adalah kunci utama, indeks sekunder.
         return idx[np.lexsort((idx, d[idx]))]
 
     def kneighbors(self, X, return_distance=False):
@@ -89,7 +84,6 @@ class KNN:
         if a == 0:
             return np.ones_like(d)
         exact = d == 0
-        # Faktor min(d)^alpha sama untuk satu query; tidak mengubah proporsi suara.
         ratio = np.divide(d.min(axis=-1, keepdims=True), d, out=np.zeros_like(d), where=~exact)
         return np.where(exact.any(axis=-1, keepdims=True), exact.astype(float), ratio ** a)
 
