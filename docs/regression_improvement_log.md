@@ -219,6 +219,19 @@ was 0.39816 on seed 42 and 0.42092 on seed 319. The full-data refit passed
 save/reload and exported 5,522 finite predictions in sample ID order.
 Kaggle RMSE is pending.
 
+### Fill missing positions with logistic regression
+
+The market model improved Kaggle RMSE from 0.41424 (compact) to 0.40815.
+The next candidate uses a scikit-learn logistic classifier to fill missing
+positions with the most probable position family. Masked training copies
+use out-of-fold predictions, and the rating model retains a missing-position
+indicator. The final rating comes from one NumPy linear regressor.
+
+Five-fold development RMSE improved from 0.42762 to 0.40241. Local holdout
+RMSE was 0.38693 on seed 42 and 0.38800 on seed 319. The full-data refit
+passed save/reload and exported 5,522 finite predictions in sample ID order.
+Kaggle RMSE for the position-imputed candidate is pending.
+
 ## Scope and References
 
 The development uses IF3070 Materi 11 - Linear Regression & Logistic Regression (2026) from the lecture. The references outside of the lecture is then documented here.
