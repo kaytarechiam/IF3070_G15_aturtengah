@@ -157,3 +157,65 @@ def technical_interactions(frame, *, compact=False):
         _products(feature_products, np.column_stack((goalkeeper, missing_position, ~observed[:, 0]))),
         _products(group_products, position),
     ))
+
+def market_value_interactions(frame):
+    age = frame["usia"].fillna(25).to_numpy(dtype=float)
+    potential = frame["potensi"].fillna(70).to_numpy(dtype=float)
+    market = frame["nilai_pasar"].fillna(0).clip(lower=0).to_numpy(dtype=float)
+    market_observed = market > 0
+    release_observed = frame["klausul_pelepasan"].gt(0).to_numpy()
+    goalkeeper = frame[list(KEEPER_SKILLS)].mean(axis=1).ge(35).to_numpy()
+    established = frame["reputasi_internasional"].fillna(1).gt(1).to_numpy()
+
+    age_basis = _linear_splines(age, (16, 20, 23, 25, 28, 31, 35, 44))
+    potential_basis = _linear_splines(potential, (46, 55, 61, 66, 71, 77, 84, 96))
+    market_basis = _linear_splines(
+        np.log1p(market), (9, 11.8, 12.6, 13.2, 13.8, 14.4, 15.0, 15.8, 16.8, 19)
+    )
+    market_basis *= market_observed[:, None]
+
+    skills = frame[
+        ["kontrol_bola", "umpan_pendek", "visi", "ketenangan", "reaksi"]
+    ].fillna(50).to_numpy(dtype=float) / 20
+
+    context = np.column_stack((
+        age_basis,
+        potential_basis,
+        goalkeeper,
+        established,
+        market_observed,
+        release_observed,
+        skills,
+        age_basis * goalkeeper[:, None],
+    ))
+    return _products(market_basis, context)
+
+
+def fit_rating_gap_bounds(frame, target):
+    ages = frame["usia"].to_numpy(dtype=float)
+    gap = target.to_numpy(dtype=float) - frame["potensi"].to_numpy(dtype=float)
+    valid = np.isfinite(ages) & np.isfinite(gap)
+    ages, gap = ages[valid], gap[valid]
+    if not len(gap):
+        raise ValueError("Rating bounds require valid age, potential, and rating values.")
+
+    older = gap[ages >= 35]
+    fallback = older if len(older) >= 40 else gap
+    bounds = {}
+
+    for age in range(int(np.floor(ages.min())) - 2, int(np.ceil(ages.max())) + 3):
+        group = gap[ages == age]
+        if len(group) < 40:
+            group = gap[np.abs(ages - age) <= 2]
+        if len(group) >= 40:
+            bounds[age] = (group.min(), group.max())
+
+    return bounds, (fallback.min(), fallback.max())
+
+
+def clip_rating_to_age_bounds(predictions, frame, rating_gap_bounds):
+    bounds, fallback = rating_gap_bounds
+    limits = np.asarray([bounds.get(age, fallback) for age in frame["usia"]])
+    potential = frame["potensi"].to_numpy(dtype=float)
+    clipped = np.clip(predictions, potential + limits[:, 0], potential + limits[:, 1])
+    return np.where(np.isfinite(potential), clipped, predictions)

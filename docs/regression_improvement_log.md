@@ -210,6 +210,15 @@ are pending.
 
 [Williams and Seeger, Using the Nyström Method to Speed Up Kernel Machines](https://proceedings.neurips.cc/paper/2000/file/19de10adbaa1b2ee13f77f679fa1483a-Paper.pdf)
 
+### Add market-value interactions and age-based rating bounds
+
+Extended the compact NumPy regressor with market-value interactions and
+clipped predictions using rating-minus-potential ranges fitted on training
+players by age. Five-fold development RMSE was 0.42382. Local holdout RMSE
+was 0.39816 on seed 42 and 0.42092 on seed 319. The full-data refit passed
+save/reload and exported 5,522 finite predictions in sample ID order.
+Kaggle RMSE is pending.
+
 ## Scope and References
 
 The development uses IF3070 Materi 11 - Linear Regression & Logistic Regression (2026) from the lecture. The references outside of the lecture is then documented here.
