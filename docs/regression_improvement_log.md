@@ -1,15 +1,15 @@
 # Football rating regression improvement log
 
 **IF3070 Dasar Inteligensi Artifisial · Group 15**  
-Updated 2 December 2026 (WIB)
+Updated 3 December 2026 (WIB)
 
-The task is to predict a player's overall rating from the competition features. RMSE is the primary metric, in rating points. The current submitted model has a **reported Kaggle RMSE of 0.28564** and a **local holdout RMSE of 0.29498**.
+The task is to predict a player's overall rating from the competition features. RMSE is the primary metric, measured in rating points. The earlier single-regressor submission scored 0.44528 on Kaggle. The exploratory market-evidence blend scored **0.28564** and falls outside the Kaggle bonus rules. The technical-feature results below are local evaluations.
 
 Implementation lives in `notebooks/regression_modeling.ipynb`, `src/models/linear_regression.py`, and `src/preprocessing/`. Notebook Sections 5–8 cover preparation and evaluation. Sections 9–11 cover the refit, export, and holdout diagnostics.
 
 ## Score history
 
-| Model submitted | Five-fold development CV | Holdout seed 42 | Holdout seed 87 | Kaggle RMSE |
+| Model or Experiment | Five-fold development CV | Holdout seed 42 | Holdout seed 87 | Kaggle RMSE |
 |---|---:|---:|---:|---:|
 | Exact-position linear regression | 0.6013 | 0.5772 | — | 0.56590 |
 | Position-masked NumPy regression | 0.4731 | 0.4532 | — | 0.44528 |
@@ -182,6 +182,33 @@ Both selected predictors reuse the current initial prediction, its eight candida
 The matcher is a histogram gradient-boosted classifier. It learns from each training player's true rating and the six neighboring alternatives within three points. Its inputs include the candidate profile features, the observed log price, and signed and absolute price errors. Three inner folds generate these price errors using valuation fits that excluded the corresponding players. At inference, each method normalizes its candidate weights and yields a weighted mean rating. The blend averages those two ratings. Rows without a positive, finite market value use their profile prediction. [scikit-learn 1.7.2, HistGradientBoostingClassifier](https://scikit-learn.org/1.7/modules/generated/sklearn.ensemble.HistGradientBoostingClassifier.html).
 
 **Status**. The market-evidence blend scored **0.28564** Kaggle RMSE (reported 2 December 2026), down **0.02616** (8.39%) from the previous market-value calibration score of 0.31180.
+
+### Restore the single-regressor export and add technical-skill features
+
+The export fix routes submissions through one NumPy profile regressor.
+The profile model improved seed-42 holdout RMSE from 0.453202 to 0.439335.
+
+The richer and compact technical configurations add piecewise-linear age
+and potential splines, technical-skill interactions, and a Gaussian
+similarity map with 420 training-player anchors. Scaling and anchor
+selection occur within each training partition. Original rows have weight
+1.0 and position-masked copies have weight 0.10. Both models use accelerated
+batch gradient descent with L2 regularization.
+
+| Configuration | Five-fold development RMSE | Seed-42 holdout RMSE | Seed-319 audit RMSE |
+|---|---:|---:|---:|
+| Profile NumPy | — | 0.439335 | 0.459206 |
+| Technical NumPy | 0.447491 | 0.408516 | 0.429717 |
+| Compact technical NumPy | 0.431349 | 0.412027 | 0.428500 |
+
+The compact model led on development CV and the seed-319 audit. The richer
+model led on seed 42 and had lower audit error for players with missing
+positions. Both are retained as submission candidates. The three provisional
+refits passed the model reload check and produced distinct CSVs with 5,522
+finite predictions in sample ID order. Kaggle scores for these variants
+are pending.
+
+[Williams and Seeger, Using the Nyström Method to Speed Up Kernel Machines](https://proceedings.neurips.cc/paper/2000/file/19de10adbaa1b2ee13f77f679fa1483a-Paper.pdf)
 
 ## Scope and References
 

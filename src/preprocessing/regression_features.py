@@ -200,3 +200,96 @@ def make_position_masked_training(raw_features, target):
     augmented_target = pd.concat([target, target.loc[known_position]], ignore_index=True)
 
     return build_position_masked_features(augmented_features), augmented_target
+
+
+TECHNICAL_BASIS_COLUMNS = (
+    *TECHNICAL_SKILLS,
+    "usia",
+    "potensi",
+    "reputasi_internasional",
+)
+
+TECHNICAL_SCORE_PAIRS = (
+    ("passing", "control"),
+    ("control", "shooting"),
+    ("pace", "control"),
+    ("pace", "defending"),
+    ("defending", "passing"),
+    ("keeping", "keeping"),
+)
+
+
+def add_technical_skill_interactions(engineered):
+    age = engineered["usia"]
+    potential = engineered["potensi"] - 70
+    missing_market = engineered["nilai_pasar"].fillna(0).le(0)
+
+    derived = {
+        f"potential_x_age_hinge_{knot}": potential * (age - knot).clip(lower=0)
+        for knot in ATTRIBUTE_KNOTS["usia"]
+    }
+
+    for first, second in TECHNICAL_SCORE_PAIRS:
+        derived[f"technical_{first}_x_{second}"] = (
+            engineered[f"{first}_score"] * engineered[f"{second}_score"]
+        )
+
+    for group in SKILL_GROUPS:
+        derived[f"market_unavailable_x_{group}"] = (
+            missing_market * engineered[f"{group}_score"]
+        )
+
+    interactions = pd.DataFrame(
+        derived, index=engineered.index, dtype=float
+    ).fillna(0.0)
+    return pd.concat([engineered, interactions], axis=1)
+
+
+class TechnicalSkillBasis:
+    def __init__(self, *, n_anchors, bandwidth, block_weight, seed):
+        self.n_anchors = n_anchors
+        self.bandwidth = bandwidth
+        self.block_weight = block_weight
+        self.seed = seed
+
+    def _scale_inputs(self, inputs):
+        values = inputs.fillna(self.input_medians_).to_numpy(dtype=float)
+        return (values - self.input_mean_) / self.input_scale_
+
+    def _kernel(self, left, right):
+        squared_distances = (
+            np.sum(left ** 2, axis=1)[:, None]
+            + np.sum(right ** 2, axis=1)[None, :]
+            - 2.0 * (left @ right.T)
+        )
+        np.maximum(squared_distances, 0.0, out=squared_distances)
+        return np.exp(-squared_distances / (2.0 * self.bandwidth ** 2))
+
+    def fit(self, frame):
+        inputs = frame[list(TECHNICAL_BASIS_COLUMNS)]
+        self.input_medians_ = inputs.median().fillna(0.0)
+        values = inputs.fillna(self.input_medians_).to_numpy(dtype=float)
+        self.input_mean_ = values.mean(axis=0)
+        input_std = values.std(axis=0)
+        self.input_scale_ = np.where(input_std > 0.0, input_std, 1.0)
+        scaled = self._scale_inputs(inputs)
+
+        anchor_indices = np.random.default_rng(self.seed).choice(
+            len(scaled), size=min(self.n_anchors, len(scaled)), replace=False
+        )
+        self.anchors_ = scaled[anchor_indices]
+        anchor_kernel = self._kernel(self.anchors_, self.anchors_)
+        eigenvalues, eigenvectors = np.linalg.eigh(anchor_kernel)
+        inverse_roots = 1.0 / np.sqrt(eigenvalues.clip(min=1e-8))
+        self.projection_ = (eigenvectors * inverse_roots) @ eigenvectors.T
+
+        basis = self._kernel(scaled, self.anchors_) @ self.projection_
+        self.basis_mean_ = basis.mean(axis=0)
+        basis_std = basis.std(axis=0)
+        self.basis_scale_ = np.where(basis_std > 1e-8, basis_std, 1.0)
+        return self
+
+    def transform(self, frame):
+        scaled = self._scale_inputs(frame[list(TECHNICAL_BASIS_COLUMNS)])
+        basis = self._kernel(scaled, self.anchors_) @ self.projection_
+        return self.block_weight * (basis - self.basis_mean_) / self.basis_scale_

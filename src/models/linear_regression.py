@@ -16,7 +16,7 @@ class LinearRegressorGD:
         self.tol = tol
         self.accelerated = accelerated
 
-    def fit(self, X, y):
+    def fit(self, X, y, *, sample_weight=None):
         X = np.asarray(X, dtype=np.float64)
         y = np.asarray(y, dtype=np.float64)
 
@@ -26,19 +26,35 @@ class LinearRegressorGD:
             raise ValueError("Training inputs must be finite.")
 
         n_samples, n_features = X.shape
-        x_mean, y_mean = X.mean(axis=0), y.mean()
-        X_centered, y_centered = X - x_mean, y - y_mean
+        if sample_weight is None:
+            row_weight = np.full(n_samples, 1.0 / n_samples)
+        else:
+            row_weight = np.asarray(sample_weight, dtype=np.float64)
+            if row_weight.shape != (n_samples,) or not np.isfinite(row_weight).all():
+                raise ValueError("Expected one finite weight per training row.")
 
-        gram = X_centered.T @ X_centered / n_samples
+            total_weight = row_weight.sum()
+            if (row_weight <= 0).any() or not np.isfinite(total_weight):
+                raise ValueError("Sample weights must be positive with a finite sum.")
+
+            row_weight = row_weight / total_weight
+
+        x_mean, y_mean = row_weight @ X, row_weight @ y
+        root_weight = np.sqrt(row_weight)
+        X_weighted = X - x_mean
+        X_weighted *= root_weight[:, None]
+        y_weighted = (y - y_mean) * root_weight
+
+        gram = X_weighted.T @ X_weighted
         gram.flat[::n_features + 1] += self.l2
-        cross = X_centered.T @ y_centered / n_samples
+        cross = X_weighted.T @ y_weighted
         curvature = np.linalg.eigvalsh(gram)[-1]
         step = 1.0 / curvature if curvature > 0.0 else 1.0
 
         weights = np.zeros(n_features)
         point = weights.copy()
         momentum = 1.0
-        initial_loss = 0.5 * np.mean(y_centered ** 2)
+        initial_loss = 0.5 * (y_weighted @ y_weighted)
         history = [initial_loss]
 
         for iteration in range(1, self.max_iter + 1):
