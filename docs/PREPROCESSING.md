@@ -1,431 +1,213 @@
 # Preprocessing Documentation
 
+IF3070 Dasar Inteligensi Artifisial — Tugas Besar 2 | G15 aturtengah
+
 ## 1. Overview
 
-The preprocessing module provides reusable and configurable data preparation pipelines for classification and regression tasks. It ensures consistent data splitting, feature transformation, and evaluation across different model implementations.
+The shared preprocessing module provides a reusable pipeline for phishing classification and football player rating regression. Its design follows Materi 08, the assignment specification v1.2, Kaggle data dictionaries, exploratory data analysis (EDA), and diagnostic experiments. The module centralizes the preprocessing steps used by both tasks, while model-specific feature engineering is handled separately.
 
-All fitted preprocessing parameters are learned exclusively from the training partition during development. Validation and test datasets are transformed using the same fitted parameters.
+During model development, preprocessing statistics are fitted using only the training partition and then applied consistently to the validation and Kaggle test sets. For the final submission, a new preprocessor is fitted on all labeled observations and applied to the separate Kaggle test set. The training and test datasets are kept separate throughout the fitting process.
 
-## 2. Dataset Summary
+## 2. Dataset summary
 
 | Attribute | Classification | Regression |
 |---|---:|---:|
 | Labeled observations | 8,021 | 12,883 |
 | Kaggle test observations | 3,409 | 5,522 |
-| Original features | 81 | 48 |
+| Original input features | 81 | 48 |
 | Numerical features | 81 | 45 |
 | Categorical features | 0 | 3 |
-| Features after baseline encoding | 81 | 68 |
-| Development training observations | 6,416 | 10,306 |
-| Validation observations | 1,605 | 2,577 |
+| Expected encoded input features (development split) | 81 | 68 |
+| Development training rows | 6,416 | 10,306 |
+| Validation rows | 1,605 | 2,577 |
 
-The ID and target columns are excluded from the model input features.
+The `id` and `target` columns are excluded from the model input. Test IDs are stored separately and retained for submission generation. The number of features after categorical encoding depends on the category vocabulary learned during fitting. Model implementations should therefore use `feature_names` instead of relying on hardcoded feature dimensions.
 
-## 3. Module Structure
+## 3. Module structure
 
 | File | Responsibility |
 |---|---|
-| `splitting.py` | Reproducible training-validation splitting |
-| `classification.py` | Classification-specific preprocessing |
-| `regression.py` | Regression-specific preprocessing |
-| `pipeline.py` | Integrated development and submission pipelines |
+| `src/preprocessing/splitting.py` | Reproducible training-validation splitting |
+| `src/preprocessing/classification.py` | Sentinel conversion, mean/mode imputation, optional standardization |
+| `src/preprocessing/regression.py` | Feature-specific imputation, financial log transformation, encoding, standardization |
+| `src/preprocessing/pipeline.py` | Development and submission pipelines |
+| `src/preprocessing/__init__.py` | Public API exports |
+| `notebooks/preprocessing_test.ipynb` | Implementation and integration checks |
 
-Supporting notebooks:
+The supporting EDA and experimental notebooks are `classification_eda.ipynb`, `regression_eda.ipynb`, `sentinel_value_experiment.ipynb`, `classification_preprocessing_experiment.ipynb`, and `regression_preprocessing_experiment.ipynb`. These notebooks document the data characteristics and experiments that inform the preprocessing design. Model-specific feature engineering is maintained separately from the shared baseline.
 
-- `classification_eda.ipynb`: Classification exploratory data analysis.
-- `regression_eda.ipynb`: Regression exploratory data analysis.
-- `preprocessing_test.ipynb`: Preprocessing implementation verification.
+## 4. Classification preprocessing
 
-## 4. Classification Preprocessing
+### 4.1 Invalid values and sentinel conversion
 
-### 4.1 Missing Value Handling
+According to the Kaggle classification data dictionary, `-1` represents unavailable information in the following features: `durasi_registrasi_domain`, `usia_domain`, `lalu_lintas_web`, and `peringkat_halaman`. These values are converted to `NaN` before imputation statistics are calculated. The conversion is applied only to the four documented features, rather than globally to all attributes.
 
-Median imputation is applied to the following numerical features:
+The inspected CSV files contain sentinel values in `usia_domain` (1,211 training observations and 570 test observations) and `durasi_registrasi_domain` (31 training observations and 15 test observations). No sentinel values were found in the other two documented features. The conversion rule nevertheless covers all four features, in accordance with the invalid-data treatment described in Materi 08, slides 49 and 76.
 
-- `jumlah_css_eksternal`
-- `jumlah_redirect`
-- `jumlah_garis_miring`
-- `panjang_url`
-- `jumlah_titik`
-- `rasio_digit_url`
-- `jumlah_hyperlink`
+### 4.2 Missing value imputation
 
-Mode imputation is applied to `formulir_login`.
+The classification preprocessing pipeline applies the following imputation strategies:
 
-Imputation can be disabled for models that implement their own missing value handling mechanisms.
+- **Nonbinary numerical features:** missing values are replaced with the training-set mean, calculated after sentinel conversion.
+- **Semantically binary features:** missing values are replaced with the training-set mode. The binary feature list is defined explicitly in the class rather than inferred solely from the observed unique values.
+- **Imputation disabled (`impute=False`):** missing values, including converted sentinel values, are preserved for algorithms that support native missing-value handling, such as the implemented C4.5 model.
 
-### 4.2 Sentinel Value Handling
+Mean/mode imputation is used in the shared pipeline based on the diagnostic comparison described in Materi 08, slide 73. The experiments compare mean and median imputation after sentinel conversion; a separate sentinel-value experiment also examines median imputation. The chosen strategy should be evaluated together with the from-scratch model implementations before submission. Imputation does not generate additional missing-value indicator columns.
 
-Potential sentinel values of -1 were identified in `durasi_registrasi_domain` and `usia_domain`.
+### 4.3 Scaling
 
-Two strategies are supported:
+The `scaling` parameter controls feature scaling:
 
-- `keep`: Preserve the original values.
-- `indicator`: Replace sentinel values with the median of valid training values and introduce binary indicator features.
+- `none` keeps the imputed feature values on their original scale.
+- `standard` applies `StandardScaler` to nonbinary features only. Binary features retain their original representation.
 
-The default strategy preserves sentinel values because their exact semantic meaning has not been confirmed.
+KNN uses standardization, while Gaussian Naive Bayes and Decision Tree use unscaled inputs in the diagnostic configuration. In this shared implementation, scaling must be disabled when imputation is disabled.
 
-### 4.3 Feature Scaling
+### 4.4 Feature selection and other treatments
 
-The following scaling strategies are available:
+All 81 classification features are retained in the shared preprocessing pipeline. Correlation-based feature removal was evaluated separately and did not produce consistent improvements. Outliers are also retained because their invalidity has not been established. EDA found no exact duplicate observations after excluding the ID column, so the pipeline does not perform automatic row deletion.
 
-- `none`: No feature scaling.
-- `standard`: StandardScaler.
-- `robust`: RobustScaler.
+Class resampling, `RobustScaler`, PCA, and missing-value indicator columns are not included in the shared pipeline. These choices define the baseline preprocessing approach; other treatments may still be considered when justified by a particular model or evaluation result.
 
-Binary features are excluded from scaling to preserve their original representation.
+## 5. Regression preprocessing
 
-### 4.4 Feature Selection
+### 5.1 Numerical and group-based imputation
 
-Optional correlation-based feature selection removes highly correlated features using an absolute Pearson correlation threshold.
+The regression pipeline applies feature-specific imputation strategies:
 
-When two features exceed or meet the specified threshold, the feature with the higher absolute target correlation is preferred, subject to the greedy selection procedure.
+| Treatment | Features |
+|---|---|
+| Training mean | `tinggi_cm`, `berat_kg` |
+| Training median | `nilai_pasar`, `klausul_pelepasan`, `akselerasi`, `level_liga` |
+| Position-based training median | `kiper_posisi`, `kiper_refleks` |
 
-The default correlation threshold is 0.9.
+For goalkeeper attributes, missing values are imputed using the fitted median of the player's `posisi_utama` group. If the position is missing or unseen, or the corresponding group has no valid median, the global median calculated from the training data is used. This group-based strategy follows the EDA findings and applies median imputation as described in Materi 08, slide 73. It is an EDA-informed treatment rather than a claim that the method is optimal in every setting.
 
-### 4.5 Principal Component Analysis
+### 5.2 Categorical imputation and encoding
 
-Optional PCA reduces feature dimensionality while retaining a specified proportion of input variance.
+Missing values in `posisi_utama`, `kaki_dominan`, and `tipe_badan` are replaced with `Unknown`. The categorical features are then processed using one-hot encoding with the following settings:
 
-The default explained variance threshold is 95%. PCA requires feature scaling and missing value imputation to be enabled.
+- `drop="first"`
+- `handle_unknown="ignore"`
+- Category vocabulary fitted using training data only
 
-### 4.6 Verified Configurations
+A category that does not appear during fitting is represented by an all-zero encoded block. For a feature with two categories, drop-first encoding produces one indicator column when no additional category is present. In the development dataset, the expected output consists of 23 encoded categorical columns and 45 numerical columns, resulting in 68 features in total.
 
-| Configuration | Output features |
-|---|---:|
-| Baseline | 81 |
-| Sentinel Indicator | 83 |
-| StandardScaler | 81 |
-| RobustScaler + Indicator | 83 |
-| Feature Selection | 80 |
-| PCA | 42 |
-| Native Missing | 81 |
+### 5.3 Financial log transformation
 
-Feature selection and PCA dimensions are based on the current development training partition.
+After imputation, `log1p(x)` is applied to `nilai_pasar`, `gaji`, and `klausul_pelepasan`. Genuine zero values are preserved because `log1p(0) = 0`; the available documentation does not establish that a zero value represents missing information. Negative financial values are rejected during log-transform validation. The `level_liga` feature remains numerical and is not rounded.
 
-## 5. Regression Preprocessing
+The financial log transformation is enabled by default. In the diagnostic experiment, it reduced the average RMSE by approximately 18.09%. This transformation is an external technique; the relevant source citation should be retained in the program and report: Kuhn & Johnson (2013), DOI as referenced in the project materials.
 
-### 5.1 Numerical Imputation
+### 5.4 Standardization and feature retention
 
-Mean imputation:
+`StandardScaler` is applied to the original numerical features after log transformation and categorical encoding. One-hot encoded columns remain binary. Numerical standardization is required for the final Linear Regression training process under the assignment specification, page 13.
 
-- `tinggi_cm`
-- `berat_kg`
+All encoded features are retained. In the diagnostic experiment, correlation-based feature removal increased RMSE, so it is not included in the shared pipeline. PCA is not used. Prediction-based financial imputation is also excluded because its observed improvement was small relative to the additional complexity. Outliers and financial zero values remain in the data as baseline decisions; these treatments are not asserted to be universally optimal.
 
-Median imputation:
+## 6. Experimental evidence
 
-- `nilai_pasar`
-- `klausul_pelepasan`
-- `akselerasi`
-- `level_liga`
+The following results are averages across three diagnostic scikit-learn models evaluated on one development validation split. The values are taken from the supplied experiment result CSV files. They represent diagnostic comparisons, not Kaggle scores or results from the from-scratch model implementations.
 
-### 5.2 Position-Based Imputation
+| Classification treatment | Mean ROC-AUC | Pipeline treatment |
+|---|---:|---|
+| Median + mode | 0.891671 | Comparison baseline |
+| Mean + mode | 0.894850 | Used in the shared pipeline |
+| Median + mode + missing indicators | 0.892148 | Not included |
+| Drop `kata_terpanjang_mentah` | 0.889106 | Not included |
+| Drop `kata_terpanjang_path` | 0.887874 | Not included |
 
-The goalkeeper attributes `kiper_posisi` and `kiper_refleks` are imputed using the median associated with each player's primary position.
+| Regression treatment | Mean RMSE | Pipeline treatment |
+|---|---:|---|
+| Baseline | 1.690451 | Comparison baseline |
+| Prediction-based financial imputation | 1.684224 | Not included (approximately 0.37% reduction) |
+| Financial log transformation | 1.384690 | Used in the shared pipeline (approximately 18.09% reduction) |
+| Correlation-based feature removal | 1.793204 | Not included |
 
-If the corresponding position is unavailable or has no valid fitted median, the global training median is used as a fallback.
+The treatment comparisons change one factor at a time, following the approach described in Materi 08, slide 91. Small differences between results do not establish statistical significance. The experiments also do not establish that the combined preprocessing configuration is globally optimal. The supplied results do not include the optional outlier, financial-zero, and position-imputation experiments. The combined configuration should therefore be evaluated with the actual model implementations. Feature selection is documented as an evaluated preprocessing consideration and is not implemented as an additional transformation in the shared pipeline.
 
-This approach accounts for the substantial differences between goalkeeper and outfield player attributes.
+## 7. Configuration reference
 
-### 5.3 Categorical Imputation and Encoding
+### ClassificationPreprocessor
 
-Missing categorical values are replaced with `Unknown`.
+| Parameter | Default | Supported values |
+|---|---|---|
+| `scaling` | `"none"` | `"none"`, `"standard"` |
+| `impute` | `True` | `True`, `False` |
 
-One-hot encoding is applied to:
+### RegressionPreprocessor
 
-- `posisi_utama`
-- `kaki_dominan`
-- `tipe_badan`
+| Parameter | Default | Supported values |
+|---|---|---|
+| `encode` | `True` | `True`, `False` |
+| `log_transform` | `True` | `True`, `False` |
+| `scaling` | `"standard"` | `"none"`, `"standard"` |
 
-The encoder uses `drop="first"` and `handle_unknown="ignore"`.
+The regression options can be disabled for data inspection or controlled experiments. The final regression configuration for the assignment uses categorical encoding, financial log transformation, and standardization. In the integrated pipeline, `encode` also defaults to `True` when no value is specified.
 
-The current development dataset produces 23 encoded features, resulting in a total of 68 numerical features.
+## 8. Development and submission API
 
-### 5.4 Financial Log Transformation
-
-Optional `log1p` transformation is applied to:
-
-- `nilai_pasar`
-- `gaji`
-- `klausul_pelepasan`
-
-The transformation reduces positive skewness and improves the observed linear relationship between these features and the target.
-
-Original zero values are preserved because their invalidity has not been established.
-
-### 5.5 Feature Scaling
-
-StandardScaler is optionally applied to the original numerical features.
-
-One-hot encoded features retain their binary representation.
-
-### 5.6 Feature Selection
-
-Correlation-based feature selection is optionally applied to numerical features only.
-
-All encoded categorical features are retained.
-
-The current development results are:
-
-| Configuration | Retained features |
-|---|---:|
-| Without log transformation | 55 |
-| With log transformation | 56 |
-
-The difference occurs because the correlation between market value and release clause decreases below the selection threshold after imputation and log transformation.
-
-### 5.7 Principal Component Analysis
-
-Optional PCA is applied after categorical encoding and numerical feature scaling.
-
-| Configuration | Input features | Components | Explained variance |
-|---|---:|---:|---:|
-| PCA Baseline | 68 | 26 | 95.1042% |
-| Log + PCA | 68 | 26 | 95.0258% |
-| Log + Selection + PCA | 56 | 26 | 95.0565% |
-
-Explained variance is relative to the input representation of each configuration.
-
-### 5.8 Verified Configurations
-
-| Configuration | Output features |
-|---|---:|
-| Imputation Only | 48 |
-| Encoded | 68 |
-| Log + Encoding | 68 |
-| Standard | 68 |
-| Log + Standard | 68 |
-| Feature Selection | 55 |
-| Log + Feature Selection | 56 |
-| PCA | 26 |
-| Log + PCA | 26 |
-| Log + Selection + PCA | 26 |
-
-## 6. Development Pipeline API
-
-### prepare_data()
+The following example shows how to prepare the classification dataset for model development:
 
 ```python
-from src.preprocessing.pipeline import prepare_data
+from src.preprocessing import prepare_data, prepare_submission_data
 
+config = {"scaling": "standard", "impute": True}
 data = prepare_data(
     task="classification",
-    preprocessing_config={},
+    preprocessing_config=config,
     validation_size=0.2,
-    random_state=42
+    random_state=42,
 )
 ```
 
-### Parameters
+Classification data is split using stratified sampling, while regression data uses random splitting. The `prepare_data()` function returns the following values:
 
-| Parameter | Default | Description |
-|---|---|---|
-| task | Required | Classification or regression |
-| preprocessing_config | None | Preprocessor keyword arguments |
-| validation_size | 0.2 | Validation proportion |
-| random_state | 42 | Data splitting seed |
+| Key | Description |
+|---|---|
+| `X_train`, `X_val`, `X_test` | Processed feature DataFrames |
+| `y_train`, `y_val` | Target Series aligned with feature rows |
+| `test_ids` | Original Kaggle test IDs |
+| `preprocessor` | Fitted preprocessor instance |
+| `feature_names` | Ordered processed feature names |
 
-Classification uses stratified splitting. Regression uses random splitting.
-
-### Return Values
-
-| Key | Type | Description |
-|---|---|---|
-| X_train | DataFrame | Processed training features |
-| X_val | DataFrame | Processed validation features |
-| X_test | DataFrame | Processed Kaggle test features |
-| y_train | Series | Training targets |
-| y_val | Series | Validation targets |
-| test_ids | Series | Original Kaggle test IDs |
-| preprocessor | Object | Fitted preprocessor |
-| feature_names | List | Ordered output feature names |
-
-## 7. Configuration Reference
-
-### Classification
-
-| Parameter | Default | Supported values |
-|---|---|---|
-| sentinel_strategy | keep | keep, indicator |
-| scaling | none | none, standard, robust |
-| feature_selection | False | True, False |
-| correlation_threshold | 0.9 | Greater than 0, up to 1 |
-| use_pca | False | True, False |
-| pca_variance | 0.95 | Between 0 and 1, exclusive |
-| impute | True | True, False |
-
-Disabling imputation requires scaling, feature selection, and PCA to be disabled.
-
-### Regression
-
-| Parameter | Default | Supported values |
-|---|---|---|
-| encode | False | True, False |
-| log_transform | False | True, False |
-| scaling | none | none, standard |
-| feature_selection | False | True, False |
-| correlation_threshold | 0.9 | Greater than 0, up to 1 |
-| use_pca | False | True, False |
-| pca_variance | 0.95 | Between 0 and 1, exclusive |
-
-Categorical encoding defaults to True when using the integrated pipeline, unless explicitly overridden.
-
-PCA requires encoding and scaling to be enabled.
-
-## 8. Model Development Usage
-
-### K-Nearest Neighbors
-
-```python
-data = prepare_data(
-    task="classification",
-    preprocessing_config={
-        "scaling": "standard"
-    }
-)
-```
-
-Recommended experiments include alternative scaling, sentinel indicators, feature selection, and PCA.
-
-### Decision Tree Learning
-
-```python
-data = prepare_data(
-    task="classification",
-    preprocessing_config={
-        "scaling": "none",
-        "impute": True
-    }
-)
-```
-
-Native missing value handling can be evaluated using:
-
-```python
-data = prepare_data(
-    task="classification",
-    preprocessing_config={
-        "impute": False
-    }
-)
-```
-
-The model implementation must explicitly support missing values when imputation is disabled.
-
-### Linear Regression
-
-```python
-data = prepare_data(
-    task="regression",
-    preprocessing_config={
-        "encode": True,
-        "scaling": "standard"
-    }
-)
-```
-
-### L1 and L2 Regularized Regression
-
-```python
-data = prepare_data(
-    task="regression",
-    preprocessing_config={
-        "encode": True,
-        "log_transform": True,
-        "scaling": "standard"
-    }
-)
-```
-
-The configurations above are recommended starting points. Their predictive performance must be evaluated experimentally.
-
-### Converting Data to NumPy
+The processed DataFrames can be converted to NumPy arrays when required by a model implementation:
 
 ```python
 X_train = data["X_train"].to_numpy()
 y_train = data["y_train"].to_numpy()
-
 X_val = data["X_val"].to_numpy()
 y_val = data["y_val"].to_numpy()
 
-X_test = data["X_test"].to_numpy()
-```
-
-Models must use the actual number of processed features instead of hardcoding input dimensions.
-
-## 9. Final Submission Pipeline
-
-Once the best model configuration and hyperparameters have been determined, use the complete labeled dataset for final model training.
-
-```python
-from src.preprocessing.pipeline import (
-    prepare_submission_data
+submission = prepare_submission_data(
+    task="classification", preprocessing_config=config
 )
 
-data = prepare_submission_data(
-    task="classification",
-    preprocessing_config={
-        "scaling": "standard"
-    }
-)
-
-X_train = data["X_train"].to_numpy()
-y_train = data["y_train"].to_numpy()
-
-X_test = data["X_test"].to_numpy()
-
-test_ids = data["test_ids"]
+# Train a fresh final model using submission["X_train"] and submission["y_train"].
+# Predict on submission["X_test"] in its original order; use submission["test_ids"].
 ```
 
-The submission pipeline does not create a validation partition.
+The `prepare_submission_data()` function returns the same keys as `prepare_data()`, except for `X_val` and `y_val`. For submission preparation, the preprocessor is fitted using the complete labeled training dataset and then applied to the separate Kaggle test dataset. The fitted preprocessor should be saved alongside the final model when reproducible inference is required.
 
-Both the preprocessor and the selected model must be fitted again using the complete labeled dataset.
+## 9. Model-specific configuration and implementation notes
 
-The final submission must follow the column names, row ordering, and prediction format required by the corresponding `sample_submission.csv`.
+The shared preprocessing configuration for each model is listed below:
 
-## 10. Development Contract
+| Model | `preprocessing_config` |
+|---|---|
+| KNN | `{"scaling": "standard", "impute": True}` |
+| Gaussian Naive Bayes | `{"scaling": "none", "impute": True}` |
+| C4.5 from scratch | `{"scaling": "none", "impute": False}` |
+| Scikit-learn Decision Tree comparator | `{"scaling": "none", "impute": True}` |
+| Linear Regression, L1, L2 and sklearn comparators | `{"encode": True, "log_transform": True, "scaling": "standard"}` |
 
-All model developers should follow these conventions:
+The shared preprocessing interface uses the parameters listed in Section 7. Model implementations and notebooks should use these supported parameters and avoid relying on preprocessing options that are not part of the shared module, including `sentinel_strategy`, `feature_selection`, `correlation_threshold`, `use_pca`, `pca_variance`, and `scaling="robust"`. PCA- and feature-removal-related fitted attributes are not provided by the shared pipeline. Standalone experiments can remain in their respective notebooks for reference.
 
-- Use the same training-validation split for comparable experiments.
-- Do not use the ID column as an input feature.
-- Do not include the target column in the input feature matrix.
-- Fit preprocessing exclusively on training observations.
-- Do not refit preprocessing on validation or test data.
-- Preserve the original order of Kaggle test observations.
-- Record the preprocessing configuration and model hyperparameters for each experiment.
-- Derive model input dimensions dynamically.
-- Use the final submission pipeline only after model selection.
+The following implementation checks help keep the model notebooks aligned with the shared preprocessing module:
 
-## 11. Limitations and Considerations
+- **Decision Tree PIC:** In `notebooks/decision_tree.ipynb`, call the shared preprocessor without `sentinel_strategy`. Check native missing-value handling using the converted sentinel values. For a fair comparison between the from-scratch and library implementations, also evaluate both models on identical inputs where applicable, separately from tests of native missing-value handling.
+- **Naive Bayes PIC:** Check `src/evaluation/naive_bayes.py`. Use imputed data and ensure that the selected Naive Bayes variant supports the resulting feature representation.
+- **KNN PIC:** Use imputation and standardization, and ensure that the configuration is consistent in the current notebook or evaluation module.
+- **Regression PIC:** In `notebooks/regression_modeling.ipynb`, use the shared preprocessing parameters and remove references to outputs that are not provided by the pipeline, such as `preview.dropped_features` and `preview.pca`. Keep `regression_features.py` and model-specific experiments separate. Apply the financial log transformation only once.
 
-- Correlation-based feature selection is greedy and does not guarantee optimal predictive performance.
-- Pairwise correlation does not capture every form of multicollinearity.
-- PCA explained variance is not equivalent to predictive accuracy.
-- Unseen categorical values may share the same encoded representation as the reference category.
-- Numerical features are scaled, while binary and one-hot encoded features are preserved.
-- Feature counts may change when preprocessing is fitted using the complete labeled dataset.
-- Cross-validation requires preprocessing to be fitted independently inside each training fold.
-- The initial exploratory analysis used the complete labeled dataset. Although preprocessing parameters are subsequently fitted exclusively on training data, the validation partition is not entirely independent of the exploratory design decisions.
-
-## 12. Verification
-
-Preprocessing verification covers:
-
-- Missing value handling.
-- Sentinel value handling.
-- Position-based imputation.
-- Categorical encoding.
-- Financial log transformation.
-- Feature scaling.
-- Feature selection.
-- Principal component analysis.
-- Input validation.
-- Feature order alignment.
-- Row index preservation.
-- Training, validation, and test schema consistency.
-- Fitted state preservation.
-- Integrated development pipeline.
-- Full training submission pipeline.
-
-See `notebooks/preprocessing_test.ipynb` for implementation details and verification results.
+All PICs should use the same preprocessing interface, rerun training and validation after integration, review tuned parameters, and regenerate submissions when necessary. The assignment also requires model save/load functionality and reproducible Kaggle submissions; successful preprocessing tests alone do not verify these requirements.
