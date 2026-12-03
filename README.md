@@ -31,15 +31,13 @@ See [Preprocessing Documentation](docs/PREPROCESSING.md) for supported configura
 
 ## Naive Bayes
 
-- **Baseline wajib:** jalankan `python -m src.evaluation.naive_bayes` untuk membandingkan Gaussian Naive Bayes NumPy dengan scikit-learn.
-- **Bonus optimisasi:** jalankan [notebook Naive Bayes](notebooks/naive_bayes_experiments.ipynb#7) untuk mereproduksi evaluasi lokal KDB berbobot.
+- **Baseline wajib:** jalankan [notebook utama](notebooks/notebook_tugas_besar_2_aturtengah.ipynb#7) untuk membandingkan Categorical Naive Bayes berbasis NumPy dengan scikit-learn. Kedua model menerima hasil *quantile binning* dari pipeline yang sama.
+- **Bonus optimisasi:** jalankan [notebook eksperimen Naive Bayes](notebooks/naive_bayes_experiments.ipynb#7) untuk mereproduksi evaluasi lokal weighted KDB.
 
-Kode bonus berada di [`src/experiments/naive_bayes/`](src/experiments/naive_bayes/).
-`run_naive_bayes.py` mengevaluasi pembanding kategorikal, `run_kdb.py` menjalankan
-evaluasi KDB, dan `run_tuning.py` menjalankan penalaan. Model, preprocessing
-khusus, dan pipeline per fold ada di `utils/`. Kode preprocessing bersama PIC 4
-tetap di `src/preprocessing/`.
+Kode eksperimen berada di [`src/experiments/naive_bayes/`](src/experiments/naive_bayes/).
+`run_naive_bayes.py` mengevaluasi varian Categorical Naive Bayes dengan fitur gabungan,
+`run_kdb.py` menjalankan evaluasi KDB, dan `run_tuning.py` menjalankan penalaan.
 
-`Run All` di notebook membuat ulang [CSV submisi KDB berbobot](output/naive_bayes/final/submission_kdb_weighted.csv)
-secara bawaan. Untuk membuat CSV saja, jalankan `python -m src.experiments.naive_bayes.export_kdb`.
-Kedua cara hanya menulis file lokal; tidak ada unggahan otomatis.
+`Run All` di notebook utama menyimpan pipeline Categorical Naive Bayes dan membuat CSV submisi weighted KDB dari konfigurasi yang sama dengan [CSV submisi sebelumnya](output/naive_bayes/final/submission_kdb_weighted.csv).
+Untuk membuat CSV saja, jalankan `python -m src.experiments.naive_bayes.export_kdb`.
+Notebook dan perintah tersebut hanya menulis file lokal dan tidak mengunggahnya secara otomatis.

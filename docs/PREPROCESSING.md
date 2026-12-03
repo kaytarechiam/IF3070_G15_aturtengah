@@ -61,7 +61,7 @@ The `scaling` parameter controls feature scaling:
 - `none` keeps the imputed feature values on their original scale.
 - `standard` applies `StandardScaler` to nonbinary features only. Binary features retain their original representation.
 
-KNN uses standardization, while Gaussian Naive Bayes and Decision Tree use unscaled inputs in the diagnostic configuration. In this shared implementation, scaling must be disabled when imputation is disabled.
+KNN uses standardization. Categorical Naive Bayes applies its own quantile binning to the unscaled, imputed inputs, and Decision Tree also uses unscaled inputs. In this shared implementation, scaling must be disabled when imputation is disabled.
 
 ### 4.4 Feature selection and other treatments
 
@@ -196,7 +196,7 @@ The shared preprocessing configuration for each model is listed below:
 | Model | `preprocessing_config` |
 |---|---|
 | KNN | `{"scaling": "standard", "impute": True}` |
-| Gaussian Naive Bayes | `{"scaling": "none", "impute": True}` |
+| Categorical Naive Bayes | `{"scaling": "none", "impute": True}` followed by model-specific quantile binning |
 | C4.5 from scratch | `{"scaling": "none", "impute": False}` |
 | Scikit-learn Decision Tree comparator | `{"scaling": "none", "impute": True}` |
 | Linear Regression, L1, L2 and sklearn comparators | `{"encode": True, "log_transform": True, "scaling": "standard"}` |
