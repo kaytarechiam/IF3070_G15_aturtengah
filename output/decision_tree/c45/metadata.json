@@ -1,0 +1,29 @@
+{
+  "algorithm": "C4.5",
+  "data_source": "dataset klasifikasi",
+  "seed": 42,
+  "preprocessing": {
+    "impute": false,
+    "scaling": "none",
+    "sentinel_strategy": "keep"
+  },
+  "parameters": {
+    "max_depth": 8,
+    "min_samples_leaf": 2,
+    "confidence_factor": 0.25
+  },
+  "reference_parameters": {
+    "max_depth": 5,
+    "min_samples_leaf": 1,
+    "ccp_alpha": 0.001
+  },
+  "validation_metrics": {
+    "roc_auc": 0.9457945260359568,
+    "accuracy": 0.8996884735202493,
+    "precision": 0.9066834804539723,
+    "recall": 0.892059553349876,
+    "f1": 0.8993120700437773,
+    "training_accuracy": 0.921290523690773,
+    "prediction_seconds": 1.4964792000100715
+  }
+}
